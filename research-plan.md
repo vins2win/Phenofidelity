@@ -7,7 +7,7 @@ Fidelity vector per phenotype `q` and representation `r`: `PF(q,r) = (CF, SF, EF
 
 ---
 
-## 1. What ey-forge already gives us
+## 1. What  already gives us
 
 | Asset | Where | Use in PhenoFidelity |
 |---|---|---|
