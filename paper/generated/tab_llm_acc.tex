@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Decision accuracy of cohort adjudication against the ground truth.}
+\label{tab:llmacc}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrr}
+\toprule
+Arm & TKG-query-std & TKG-query & GraphRAG & GraphRAG+V & FhirRAG & VecRAG \\
+\midrule
+M0 & 1.000 & 1.000 & 0.982 & 0.997 & 0.981 & 0.967 \\
+M10 & 0.976 & 1.000 & 0.979 & 0.995 & 0.977 & 0.958 \\
+M12 & 1.000 & 1.000 & 0.982 & 1.000 & 0.976 & 0.964 \\
+M1d & 1.000 & 1.000 & 0.978 & 0.996 & 0.974 & 0.955 \\
+\bottomrule
+\end{tabular}}
+\par\smallskip
+\parbox{0.95\linewidth}{\footnotesize Model: claude-sonnet-5; 100 patients $\times$ 11 questions per seed and arm; seeds per arm: M0: 5; M10: 1; M12: 1; M1d: 1. TKG-query rows are deterministic graph queries (no LLM).}
+\end{table}

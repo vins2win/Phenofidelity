@@ -1,0 +1,32 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Mutation-induced phenotype errors (PISL counts) by family, summed over 5 seeds of 1,000 patients. Fh = FHIR, oE = openEHR, OM = OMOP, base = TKG-base; -- = not applicable.}
+\label{tab:pislfamily}
+\begin{tabular}{lrrrrrrrrrrrrrrr}
+\toprule
+ & \multicolumn{5}{c}{F1 (Liver)} & \multicolumn{5}{c}{F2 (CKD)} & \multicolumn{5}{c}{F3 (T2DM)} \\
+\cmidrule(lr){2-6} \cmidrule(lr){7-11} \cmidrule(lr){12-16}
+Arm & Fh & oE & OM & TKG & base & Fh & oE & OM & TKG & base & Fh & oE & OM & TKG & base \\
+\midrule
+M1 & 0 & 0 & 0 & 0 & 83 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 7 & 0 & 282 \\
+M2 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 143 & 0 & 195 \\
+M3 & 0 & 0 & 0 & 0 & 89 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 4 & 0 & 262 \\
+M4 & 0 & 0 & 0 & 0 & 98 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 6 & 0 & 270 \\
+M5 & 0 & 0 & 0 & 0 & 73 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+M6 & 20 & 20 & 20 & 20 & 20 & 1 & 1 & 1 & 1 & 1 & 4 & 4 & 4 & 4 & 2 \\
+M7 & 0 & 78 & 78 & 78 & 78 & 0 & 269 & 269 & 269 & 269 & 0 & 0 & 0 & 0 & 0 \\
+M8 & 2 & 2 & 2 & 2 & 3 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+M9 & 0 & 0 & 0 & 0 & 0 & 0 & 160 & 160 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+M10 & -- & -- & 181 & 181 & 181 & -- & -- & 686 & 686 & 686 & -- & -- & 361 & 368 & 322 \\
+M11 & 0 & 0 & 0 & 0 & 78 & 0 & 0 & 0 & 0 & 31 & 0 & 0 & 39 & 0 & 268 \\
+M12 & 0 & 0 & 17 & 0 & 14 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 32 & 0 & 84 \\
+\midrule
+M1d & 100 & 100 & 100 & 15 & 0 & 0 & 0 & 0 & 0 & 0 & 268 & 268 & 257 & 44 & 0 \\
+M2d & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 294 & 294 & 0 & 15 & 0 \\
+M3d & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 219 & 219 & 215 & 219 & 0 \\
+M4d & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 46 & 46 & 45 & 46 & 0 \\
+M5d & 21 & 21 & 21 & 21 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table*}

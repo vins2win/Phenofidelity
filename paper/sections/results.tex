@@ -1,0 +1,173 @@
+\section{Results}
+\label{sec:results}
+
+\subsection{Baseline fidelity}
+Without mutation (Table~\ref{tab:baseline}) FHIR, openEHR and TKG reproduce the ground truth exactly for all three
+families (CF $=1.000$, EF $=1.000$ in every seed); so does the FHIR-TS variant. Two representations lose
+information already at baseline. OMOP disagrees with the ground truth on 33 F3 decisions over \PFseeds seeds
+(CF $=0.993$) because the CDM has no clinical-status column: a diagnosis documented as resolved without an end
+date remains active. Its F3 evidence fidelity drops to $0.777$ because CDM rows carry no source identifier and
+repeated diagnoses with the same code and date cannot be told apart by natural key. openEHR loses the onset of
+negated diagnoses (the \texttt{exclusion\_specific} archetype has no onset element), visible as SF $=0.992$ for
+F3 without any effect on membership. The naive property graph (TKG-base) is the only representation with
+substantial baseline error: 1{,}303 disagreements in total, about 1{,}170 of them in F3 (CF $=0.766$,
+$F_1$-score $=0.742$), because suspected, negated and family-history diagnoses are indistinguishable from
+confirmed patient diagnoses.
+
+\input{generated/tab_baseline}
+
+\subsection{Robustness to semantic mutations}
+Table~\ref{tab:pislr} reports the phenotype-impacting semantic loss rate with patient-cluster bootstrap
+intervals, and Table~\ref{tab:pislfamily} breaks the underlying counts down by family. Averaged over the
+applicable primary arms, FHIR lost \PFpislrFHIR\% of decisions (\PFarmsHitFHIR{} of \PFarmsAppFHIR{} arms with any
+loss), openEHR \PFpislrOpenEHR\% (\PFarmsHitOpenEHR/\PFarmsAppOpenEHR), TKG \PFpislrTKG\%
+(\PFarmsHitTKG/\PFarmsAppTKG), OMOP \PFpislrOMOP\% (\PFarmsHitOMOP/\PFarmsAppOMOP) and TKG-base
+\PFpislrTKGbase\% (\PFarmsHitTKGbase/\PFarmsAppTKGbase). These averages depend on the mutation mix and should be
+read together with the per-arm results, which separate into five patterns.
+
+\input{generated/tab_pislr}
+
+\paragraph{Representability of assertion modifiers (M1--M5).}
+Representations that store verification status, negation, experiencer and event kind---FHIR, openEHR and
+TKG---tracked every truth mutation without error. Because these arms change truth and documentation
+consistently, this result is expected by construction and establishes representability rather than robustness.
+TKG-base failed on all five (PISLR $0.49$--$2.45\%$), with the largest losses in F3 (262--282 errors per arm).
+OMOP's ETL conventions encode most of these distinctions (excluding negated findings, routing family history to
+\texttt{observation}, preliminary condition status, drug type), with one structural exception: when a diagnosis
+becomes resolved without a documented end date (M2), the CDM cannot express the change (143 F3 errors, PISLR
+$0.95\%$). The same gap explains OMOP's small losses under M1, M3 and M4 (4--7 F3 errors each): when a
+patient's active diagnosis is mutated, a co-existing resolved diagnosis without end date still qualifies.
+
+\paragraph{Undocumented modifiers (M1d--M5d).}
+When the modifier is absent from the documentation but the clinical truth is unchanged, the picture changes.
+Family history documented as a patient diagnosis (M3d, $1.46\%$), an undocumented negation (M4d, $0.31\%$) and a
+prescription documented as an administration (M5d, $0.14\%$) caused identical losses in every representation
+that otherwise carries the modifier; the information is gone before rendering, and no representation can
+recover it. (TKG-base shows no \emph{new} errors because it was already wrong on these patients at baseline.)
+Undocumented verification or clinical status (M1d, M2d) instead separated the representations by their
+\emph{default semantics}. FHIR and openEHR, whose filters are not satisfied by an absent element, lost
+$2.45\%$ and $1.96\%$ (false negatives on confirmed, active diagnoses; 368 and 294 errors), and OMOP lost
+$2.38\%$ under M1d (NULL status); OMOP was unaffected by M2d because it cannot represent clinical status in the
+first place. TKG, which stores no null properties and defaults to confirmed and active, lost only $0.39\%$ and
+$0.10\%$ (errors on undocumented suspected or resolved diagnoses). This advantage is a property of the default,
+not of the graph model: it pays off because most diagnoses in the cohort (80--88\% per family) are confirmed and
+most are active, it would reverse in a cohort dominated by suspected diagnoses, and the same default could be
+written in CQL or AQL.
+
+\paragraph{Irreducible documentation loss (M6, M8).}
+Replacing onset with recorded time (M6) or removing the reference interval (M8) caused identical, small losses
+in all representations (M6: $0.17\%$; M8: $0.01\%$). Every representation falls back to the same default
+(recorded date; the phenotype's fallback upper reference limit), so these losses set a floor for any approach.
+
+\paragraph{Query-time versus load-time semantics (M7, M9, M10).}
+The largest effects are explained by \emph{where} semantics are resolved and by implementation conventions,
+rather than by the data model per se. An alternative but UCUM-equivalent laboratory unit (M7) left FHIR
+unaffected because CQL compares \texttt{Quantity} values with unit conversion, whereas openEHR, OMOP and both
+TKG variants---whose queries filter on the canonical unit---each lost $2.31\%$ [2.07, 2.55] of decisions (78 in
+F1 and 269 in F2). Re-sent events (M9) were absorbed by FHIR (conditional create on identifier) and TKG
+(\texttt{MERGE} on source id) but duplicated in openEHR and OMOP, producing 160 spurious F2 cases each
+($1.07\%$): a duplicated eGFR with a later date satisfies the 90-day persistence criterion. The degraded
+ConceptMap (M10) was the most damaging mutation: OMOP, TKG and TKG-base lost $7.9$--$8.2\%$ of all decisions
+(181 F1, 686 F2 and 322--368 F3 errors). FHIR-TS, which differs from FHIR only by expanding value sets through
+the ConceptMap, lost exactly as much as TKG ($8.23\%$), confirming that the loss is caused by dependence on the
+harmonisation map and not by the target data model.
+
+\paragraph{Lifecycle events (M11, M12).}
+Table~\ref{tab:xf} shows change fidelity. FHIR (resource versioning), openEHR (composition versioning) and TKG
+(transaction-time closure with \texttt{SUPERSEDES}) reflected every correction and retraction (XF $=1.000$,
+no stale assertions). OMOP, which must locate CDM rows by natural key, reflected \PFxfOMOPCorr{} of corrections
+and \PFxfOMOPDel{} of retractions; the remainder were ambiguous or unlocatable and left stale rows that caused
+$0.26\%$ and $0.33\%$ phenotype errors. TKG-base applied every retraction but could not represent verification
+changes, leaving $15.8\%$ of corrections stale (XF $=0.842$) and the largest M11 loss ($2.51\%$).
+
+\paragraph{Fixed errors.}
+Mutations can also turn a baseline error into a correct decision. This occurred 1{,}494 times for TKG-base,
+mostly in truth arms where the mutated truth happened to coincide with its permissive default, 44 times for
+OMOP, and never for the other representations. The total error rate, which nets out these coincidental
+corrections, would therefore understate TKG-base's semantic loss; the paired PISLR does not.
+
+\input{generated/tab_xf}
+\input{generated/tab_pisl_family}
+
+\subsection{Paired comparison}
+Table~\ref{tab:mcnemar} compares TKG with each comparator on identical patient--phenotype decisions. Of
+\PFnTests Holm-adjusted McNemar tests, TKG was significantly better in \PFsigTKGbetter{} and significantly worse in
+\PFsigTKGworse. It outperformed TKG-base in every arm (risk difference $+1.07$ to $+11.14$ percentage points)
+and OMOP in all arms except M10, where both depend on the same degraded map ($22/7$; Holm-adjusted n.s., although
+the bootstrap interval $[+0.03, +0.17]$ excludes zero). Against openEHR, TKG differed under re-sent events (M9,
+$+1.07$ pp) and undocumented verification or clinical status (M1d $+2.06$, M2d $+1.86$ pp). Against FHIR, TKG was
+better only under M1d and M2d---the default-semantics effect above---and worse under the alternative unit
+(M7, $-2.31$ pp) and the degraded ConceptMap (M10, $-8.23$ pp); it was likewise worse than openEHR under M10.
+All bootstrap intervals for significant differences exclude zero, so the conclusions are unchanged when the
+three decisions per patient are treated as a cluster.
+
+\input{generated/tab_mcnemar}
+
+\subsection{Semantic and evidence fidelity under mutation}
+Semantic fidelity (Table~\ref{tab:sfef}) was stable for FHIR ($\ge0.997$) and for TKG except under M10
+(SF $=0.929$), where concept assertions point to the wrong or no standard concept, and under M1d/M2d
+($0.989$/$0.991$), where TKG asserts a confirmed or active status that the documentation did not contain. Among the
+four main representations OMOP had the lowest SF in every arm ($0.911$--$0.984$), with its minima under the
+degraded map (M10, $0.911$) and negation (M4, $0.920$), because negated findings are not loaded. Evidence
+fidelity was $1.000$ for FHIR and TKG in every arm; openEHR fell to $0.963$ under re-sent events, where the
+selected evidence was a duplicate composition with a shifted clinical time; OMOP ranged from $0.888$ (M9) to
+$0.954$ (M6), driven by natural-key ambiguity. SF and EF can degrade with little or no change in CF (e.g.\ OMOP
+for F3 at baseline: CF $0.993$ but EF $0.777$; openEHR for F3: SF $0.992$ with CF $1.000$), showing that
+cohort agreement alone understates semantic loss.
+
+\input{generated/tab_sf_ef}
+
+\subsection{Ablation of the knowledge-graph representation}
+Table~\ref{tab:ablation} isolates the contribution of individual TKG properties. Removing the experiencer
+caused the largest baseline loss (893 errors over \PFseeds seeds), followed by verification status (215),
+negation (186), onset (92), event kind (80), clinical status (33) and reference interval (20). Removing a
+property also made the graph susceptible to the mutations targeting it: without verification, negation or
+experiencer, TKG became sensitive to ten primary arms instead of four. Removing the unit did not change baseline
+decisions but increased mutation-induced errors from 1{,}609 to 1{,}770, because values in the alternative unit
+are then compared as if canonical. Removing abatement had no effect, because in the generated cohort every
+resolved diagnosis also carries a resolved clinical status; this is a property of the fixture, not evidence that
+abatement is dispensable. Because PISL counts only errors that are new relative to the variant's own baseline,
+variants with high baseline error (e.g.\ without onset) can show lower PISL than full TKG; both columns must be
+read together. The single-feature ablation identifies necessary features but does not by itself establish a
+minimum sufficient feature set.
+
+\input{generated/tab_ablation}
+
+\subsection{Execution cost}
+Loading \PFn patients including lifecycle replay took under 60\,ms per arm and phenotype execution under
+7\,ms for every representation (Table~\ref{tab:runtime}). These figures characterise the in-memory reference
+implementations only and are not indicative of production engines; they show that the full benchmark runs in
+about one minute on a laptop and can serve as a regression test for ETL and mapping changes.
+
+\input{generated/tab_runtime}
+
+\subsection{Summary of findings}
+\begin{enumerate}
+  \item Representations that store assertion modifiers (FHIR, openEHR, TKG) can express every change in clinical
+  meaning (M1--M5); a naive property graph cannot (up to $2.45\%$ loss per arm, CF $0.766$ for F3 at baseline).
+  \item When modifiers are not documented, losses are either irreducible and identical across representations
+  (experiencer, negation, event kind) or determined by default semantics (verification and clinical status),
+  where permissive defaults performed better in this cohort but would not generalise to cohorts with different
+  status distributions.
+  \item The largest losses arise from dependence on the harmonisation map: a degraded ConceptMap changed about
+  $8\%$ of decisions in every pipeline that phenotypes over standard concepts (OMOP, TKG, FHIR-TS) and none in
+  those that phenotype over source codes.
+  \item Identifier-preserving ingestion (FHIR conditional create, TKG \texttt{MERGE}) prevents duplicate-driven
+  false positives, and versioned or bitemporal storage gives complete change fidelity; natural-key
+  representations (OMOP) leave 3--8\% of lifecycle events stale.
+  \item No representation is uniformly best. FHIR with CQL semantics had the lowest average loss
+  (\PFpislrFHIR\% vs.\ \PFpislrTKG\% for TKG), owing to UCUM-aware comparison and source-code value sets. TKG matched
+  FHIR on assertion, de-duplication and lifecycle semantics but, as implemented, shared OMOP's dependence on the
+  ConceptMap and lacked unit conversion.
+  \item Cohort agreement alone is insufficient: SF and EF expose losses (missing onset, untraceable evidence)
+  that do not, or not yet, change cohort membership.
+  \item The map dependence is a query choice, not a graph property: matching source \emph{or} standard codes
+  (TKG-query, Section~\ref{sec:llm}) kept recall at \PFllmRecMtenTQ{} under the degraded ConceptMap, against
+  \PFllmRecMtenTQS{} for standard-only matching.
+  \item Used as the retrieval and verification layer for an LLM, the graph raised cohort precision from
+  \PFllmPrecVR{} (document RAG over FHIR/openEHR) to \PFllmPrecGR{} (GraphRAG) and \PFllmPrecGRV{} (GraphRAG with
+  deterministic verification), and removed stale citations to retracted records (Section~\ref{sec:llm}).
+  Structured FHIR with the same concept anchoring (\PFllmPrecFR) matched unverified GraphRAG; the gains specific
+  to the graph are currency and verifiability, and they also kept the paracetamol--liver risk-ratio estimate
+  closest to the truth (count error \PFllmCountErrGRV\% vs \PFllmCountErrVR\%).
+\end{enumerate}

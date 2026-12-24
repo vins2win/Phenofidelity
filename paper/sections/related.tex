@@ -1,0 +1,50 @@
+\section{Related work}
+\label{sec:related}
+
+\paragraph{Computable phenotypes and their portability.}
+Phenotype algorithms were first made portable as shared, human-readable definitions~\cite{kirby2016phekb};
+desiderata for computable representations call for explicit temporal logic, assertion semantics and
+data-model-independent value sets~\cite{mo2015desiderata}. CQL was proposed as a standards-based, cross-platform
+phenotype language and shown to reproduce existing algorithms across sites~\cite{brandt2020cql}. In the OHDSI
+ecosystem, phenotypes are authored once over the OMOP CDM and its standardised
+vocabularies~\cite{hripcsak2015ohdsi,reich2024vocab}, and PheValuator estimates their accuracy without chart
+review~\cite{swerdel2019phevaluator}. These approaches evaluate a phenotype \emph{within} one data model against
+a (probabilistic) reference; \PF instead holds the phenotype fixed and asks how much of its meaning each data
+model keeps, against a known truth.
+
+\paragraph{Mapping between clinical data models.}
+Many projects transform data between FHIR, openEHR and OMOP. Harmonisation of the OMOP CDM with FHIR has been
+approached by consensus mapping~\cite{jiang2017omopfhir}, by using FHIR as a meta-model that integrates several
+research CDMs~\cite{pfaff2019fhircdm}, and by FHIR-based ETL into OMOP~\cite{fischer2020omopfhir}, now
+consolidated in the HL7 FHIR-to-OMOP implementation guide~\cite{fhiromopig}. German university hospitals combine
+openEHR repositories, FHIR interfaces and research data models at scale~\cite{haarbrandt2018highmed}, and
+criteria-based FHIR extraction feeds statistical analysis directly~\cite{gruendner2021fhir}; ontology-based
+integration between clinical and research systems predates these standards~\cite{mate2015ontology}. Comparisons
+of common data models report element coverage and transformation completeness~\cite{garza2016cdm,pfaff2019fhircdm},
+and the general argument for interoperability is well made~\cite{lehne2019interop}. To our knowledge none of
+these studies measures, under controlled perturbation, whether \emph{cohort decisions} and their justifications
+survive the transformation.
+
+\paragraph{Data quality frameworks.}
+Data-quality research distinguishes conformance, completeness and plausibility~\cite{kahn2016dq} and catalogues
+assessment methods for secondary use~\cite{weiskopf2013dq}; the OHDSI Data Quality Dashboard operationalises
+thousands of such checks on OMOP instances~\cite{blacketer2021dqd}. These checks are representation-internal and
+fitness-for-use oriented. \PF is complementary: it measures loss \emph{between} representations relative to a
+ground truth, and it attributes loss to a single semantic factor.
+
+\paragraph{Assertion semantics.}
+Negation, experiencer and temporality are long-recognised sources of phenotyping error in clinical text, handled
+by NegEx and ConText~\cite{chapman2001negex,harkema2009context}. Structured standards encode the same distinctions
+as verification status, clinical status, family history and prescription versus administration; whether these
+modifiers survive storage and querying is exactly what \PF's mutation arms test.
+
+\paragraph{Knowledge graphs and retrieval-augmented LLMs in medicine.}
+Health knowledge graphs have been learned from EHR data~\cite{rotmensch2017hkg}, and combining LLMs with
+knowledge graphs is an active research programme~\cite{pan2024llmkg}. Retrieval-augmented
+generation~\cite{lewis2020rag} reduces, but does not remove, hallucination~\cite{ji2023hallucination}; medical RAG
+benchmarks show that retrieval choices strongly affect answer quality~\cite{xiong2024medrag}, and LLMs have been
+used to match patients to trial criteria~\cite{jin2024trialgpt}. Graph-based retrieval organises the context as
+entities and relations~\cite{edge2024graphrag}. Existing evaluations score answers to medical questions or
+criteria matching on records as given; RQ6 evaluates patient-level cohort adjudication against a latent truth,
+under controlled corrections, retractions and mapping errors, and separates the contributions of precise retrieval,
+graph representation and deterministic verification.

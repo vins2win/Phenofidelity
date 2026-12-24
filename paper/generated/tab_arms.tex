@@ -1,0 +1,31 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Mutation arms. Mean per seed (5 seeds, 1,000 patients each). Layer: T = clinical truth, D = documentation, C = ConceptMap, L = post-load lifecycle. Records = phenotype-relevant source records affected (for M10: records whose code is re-mapped). M1d--M5d are supplementary documentation-level counterparts of M1--M5.}
+\label{tab:arms}
+\begin{tabular}{llcrrr}
+\toprule
+Arm & Mutation & Layer & Records & Lifecycle events & Ground-truth flips \\
+\midrule
+M0 & No mutation (baseline) & -- & 0 & 0 & 0.0 \\
+M1 & Confirmed $\to$ suspected & T & 240 & 0 & 73.0 \\
+M2 & Active $\to$ resolved & T & 256 & 0 & 53.8 \\
+M3 & Patient $\to$ family member & T & 266 & 0 & 70.2 \\
+M4 & Positive $\to$ negated & T & 275 & 0 & 73.6 \\
+M5 & Administration $\to$ prescription only & T & 129 & 0 & 14.6 \\
+M6 & Onset/effective time $\to$ recorded time & D & 1546 & 0 & 0.0 \\
+M7 & Alternative laboratory unit & D & 1247 & 0 & 0.0 \\
+M8 & Reference interval removed & D & 1237 & 0 & 0.0 \\
+M9 & Event re-sent (duplicate) & D & 1788 & 0 & 0.0 \\
+M10 & ConceptMap degraded & C & 2682 & 0 & 0.0 \\
+M11 & Source event corrected after load & L & 1479 & 1479 & 260.4 \\
+M12 & Source event entered-in-error after load & L & 1774 & 1774 & 153.0 \\
+\midrule
+M1d & Verification status not documented & D & 277 & 0 & 0.0 \\
+M2d & Clinical status not documented & D & 294 & 0 & 0.0 \\
+M3d & Family history documented as patient condition & D & 66 & 0 & 0.0 \\
+M4d & Negation not documented & D & 14 & 0 & 0.0 \\
+M5d & Prescription documented as administration & D & 57 & 0 & 0.0 \\
+\bottomrule
+\end{tabular}
+\end{table}

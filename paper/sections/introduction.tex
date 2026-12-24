@@ -1,0 +1,69 @@
+\section{Introduction}
+\label{sec:intro}
+
+A \emph{computable phenotype} is a rule that decides, from a patient's electronic health record, whether the
+patient belongs to a clinical cohort---for example ``patients who developed toxic liver disease within six months
+of their first paracetamol administration''~\cite{hripcsak2013phenotyping,richesson2013phenotyping,banda2018phenotyping}.
+Phenotypes drive trial recruitment, pharmacovigilance, quality measurement and, increasingly, the questions that
+clinicians and analysts put to large language models. The same clinical data, however, are rarely stored once.
+A hospital may keep them as HL7 FHIR resources for exchange~\cite{hl7fhir}, as openEHR compositions for the
+longitudinal record~\cite{kalra2005openehr,openehrarch}, as an OMOP common data model for research
+networks~\cite{overhage2012omop,hripcsak2015ohdsi}, and as a knowledge graph for analytics and
+AI~\cite{hogan2021kg}. Each representation has its own conventions for the details on which a phenotype depends:
+whether a diagnosis is confirmed or only suspected, whether it belongs to the patient or to a relative, whether a
+drug was administered or only prescribed, which unit a laboratory value carries, and what happens when a record is
+later corrected or entered in error. Portable phenotype libraries~\cite{kirby2016phekb} and data-quality
+frameworks~\cite{kahn2016dq} assume that these details survive the move between representations; comparisons of
+common data models~\cite{garza2016cdm} assess coverage of data elements, not whether cohort decisions keep their
+meaning.
+
+\paragraph{What \PF is.}
+\PF is a benchmark that measures exactly this: \emph{does a cohort definition still select the same patients, for
+the same reasons, after the data have been stored in a different representation?} Put simply, it is a controlled
+``telephone game'' for clinical data. We write down the true clinical story of every synthetic patient, let every
+representation store that story in its own way, ask each one the same cohort question, and compare its answer with
+the answer computed from the true story. Because the truth is known, every disagreement is attributable to the
+representation (or to its conventions and mappings), not to the data. To find out \emph{which} detail is
+responsible, \PF then applies one controlled change at a time---a \emph{semantic mutation} such as an undocumented
+verification status, a family-history diagnosis recorded as the patient's own, a degraded terminology map or a
+retracted record---and measures how many correct decisions each representation loses.
+
+Fidelity is measured on five levels: whether the cohort decision is right (\emph{classification fidelity}),
+whether it stays right under mutation (\emph{phenotype-impacting semantic loss}), whether the clinical meaning of
+each record can be read back (\emph{semantic fidelity}), whether a decision can be traced to the source record
+that justifies it (\emph{evidence fidelity}), and whether corrections and retractions are reflected
+(\emph{change fidelity}).
+
+\paragraph{The knowledge graph as a semantic layer.}
+A second question motivates the extension in Section~\ref{sec:llm}. LLMs answer cohort questions fluently but can
+hallucinate, i.e.\ produce answers that are not supported by the evidence~\cite{ji2023hallucination}, and even
+models with strong clinical knowledge~\cite{singhal2023medpalm} depend on what is retrieved for
+them~\cite{lewis2020rag}. Graph-based retrieval (GraphRAG)~\cite{edge2024graphrag} has been proposed as a remedy.
+We ask whether a bitemporal knowledge graph~\cite{snodgrass2000time} placed \emph{on top of} existing FHIR,
+openEHR and OMOP stores---without replacing them---makes LLM cohort answers more faithful and, above all,
+\emph{checkable}.
+
+\paragraph{Research questions.}
+\begin{itemize}
+  \item[RQ1] How faithfully does each representation reproduce ground-truth cohort decisions at baseline?
+  \item[RQ2] Which semantic mutations cause phenotype-impacting loss, and in which representations?
+  \item[RQ3] Which assertion properties are minimally sufficient for faithful phenotyping (ablation)?
+  \item[RQ4] Can each cohort decision be traced to the source records that justify it?
+  \item[RQ5] Are corrections and retractions after the initial load reflected in the cohort?
+  \item[RQ6] Does a temporal knowledge graph used as retrieval and verification layer reduce the errors and
+  hallucinations of LLM cohort adjudication, compared with retrieval over the raw FHIR/openEHR records?
+\end{itemize}
+
+\paragraph{Contributions.}
+(i)~A representation-neutral benchmark design in which a latent clinical truth, not any representation under
+test, is the reference; (ii)~a catalogue of semantic mutations on four layers (truth, documentation, terminology
+map, lifecycle); (iii)~five complementary fidelity metrics with paired statistics; (iv)~an open reference
+implementation covering FHIR R4, openEHR, OMOP CDM~v5.4 and a temporal knowledge graph; and (v)~an LLM
+experiment that separates the effects of precise retrieval, graph representation and deterministic verification
+on hallucination, including the effect of patient-level errors on a population-level risk estimate.
+
+Section~\ref{sec:related} reviews related work, Section~\ref{sec:architecture} describes the architecture,
+Section~\ref{sec:implementation} the implementation of each component, Sections~\ref{sec:experiment}--\ref{sec:results}
+the deterministic benchmark and Section~\ref{sec:llm} the LLM experiment; Sections~\ref{sec:discussion}
+and~\ref{sec:conclusion} discuss implications and limitations. The appendix gives a glossary, the question and
+prompt specifications, and the reproduction commands.

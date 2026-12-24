@@ -1,0 +1,59 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{xspace}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[hidelinks]{hyperref}
+
+\input{generated/numbers.tex}
+\InputIfFileExists{generated/numbers_llm.tex}{}{}
+\newcommand{\PF}{\textsc{PhenoFidelity}\xspace}
+
+\title{\PF: Measuring Phenotype-Relevant Semantic Fidelity\\across FHIR, openEHR, OMOP and Temporal Knowledge Graphs}
+\author{Vineesh Vijayan\\[2pt]
+  \small \href{mailto:vineeshrk@gmail.com}{vineeshrk@gmail.com} \quad
+  ORCID: \href{https://orcid.org/0009-0000-5526-0553}{0009-0000-5526-0553}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+The same clinical data are routinely stored as HL7 FHIR resources, openEHR compositions, OMOP tables and
+knowledge graphs, yet cohort definitions are assumed to mean the same thing in all of them. \PF is a benchmark
+that tests this assumption. A seeded generator creates a latent clinical truth for synthetic patients; every
+representation stores the documentation in its native model; a reference implementation evaluates each phenotype on the
+truth to obtain the ground truth; and controlled semantic mutations---undocumented modifiers, degraded terminology maps, corrections and
+retractions---reveal which details each representation loses. Five fidelity metrics score cohort decisions,
+read-back of clinical meaning, evidence traceability and change propagation. Over \PFseeds{} seeds of \PFn{}
+patients, no representation was uniformly best: FHIR with CQL semantics had the lowest average loss
+(\PFpislrFHIR\%), dependence on the terminology map caused the largest losses, and versioned or bitemporal storage
+gave complete change fidelity. An extension uses the temporal knowledge graph as a retrieval and verification
+layer for large language models answering drug--adverse-event cohort questions. Graph context and a deterministic
+verifier raised precision from \PFllmPrecVR{} (retrieval over raw FHIR/openEHR documents) to \PFllmPrecGRV{} and
+eliminated citations of retracted records; a concept-anchored FHIR comparator shows which part of that gain is
+due to precise retrieval and which part is specific to the graph.
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/related}
+\input{sections/architecture}
+\input{sections/implementation}
+\input{sections/experiment}
+\input{sections/results}
+\input{sections/llm}
+\input{sections/discussion}
+\input{sections/declarations}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+
+\input{sections/appendix}
+
+\end{document}

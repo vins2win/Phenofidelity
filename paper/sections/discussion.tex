@@ -1,0 +1,54 @@
+\section{Discussion}
+\label{sec:discussion}
+
+\paragraph{Principal findings.}
+No representation was uniformly most faithful. When assertion modifiers are documented, FHIR, openEHR and the
+temporal knowledge graph can express them, and OMOP expresses most of them through ETL conventions. The
+differences that remain are mostly not properties of a data model but of \emph{where} semantics are resolved and
+which conventions an implementation adopts: unit conversion at query time, identifier-preserving ingestion,
+versioned updates, the default meaning of an absent modifier, and---by far the largest factor---whether the
+phenotype is evaluated over source codes or over standard concepts reached through a harmonisation map. The
+FHIR-TS variant isolates this last factor: FHIR phenotyped over mapped standard concepts lost exactly as much as
+the graph under a degraded ConceptMap. The same holds in the LLM experiment, where the gain specific to the graph
+was not better retrieval (a concept-anchored FHIR context matched it) but a context free of retracted facts and the
+possibility of verifying each answer deterministically.
+
+\paragraph{Implications for practice.}
+Four recommendations follow. (i)~Treat the ConceptMap as part of the phenotype: version it, test it against
+source-code phenotypes and, where possible, match source \emph{or} standard codes, which removed the map-induced
+loss in our graph queries. (ii)~Preserve source identifiers end to end; natural-key reconstruction in OMOP was the
+cause of duplicate cases, stale rows and untraceable evidence. (iii)~Make the default for absent modifiers an
+explicit, documented decision and test it against the expected status distribution; permissive and strict
+defaults fail in opposite directions. (iv)~Report evidence and semantic fidelity alongside cohort agreement,
+because both degraded in cases where the cohort did not (yet) change. Because the reference implementation runs
+in about a minute, the benchmark can serve as a regression test for ETL and mapping changes.
+
+\paragraph{Limitations.}
+\emph{Reference implementations.} All four adapters are our own in-memory implementations of the respective data
+model and query semantics; no CQL engine, EHRbase, server-hosted CDM or Neo4j instance was executed. We followed
+published specifications, archetypes and implementation guides and document every convention, but several
+findings---unit handling (M7), de-duplication (M9) and default semantics (M1d, M2d)---depend on choices that a
+production ETL may make differently, and the adapters have not yet been reviewed by independent modellers. The
+results should be read as statements about representational semantics under stated conventions, not as
+benchmarks of products.
+\emph{Synthetic data.} Patients, prevalences and status distributions are generated, which is what makes
+attribution possible but limits external validity; in particular the advantage of permissive defaults depends on
+the share of confirmed and active diagnoses.
+\emph{Scope.} Three phenotype families, one mutation rate (25\%), single-factor arms and unit feature weights for
+SF were used; interactions between mutations, dose--response in the mutation rate, expert-elicited weights and a
+mixed-effects analysis of mutation $\times$ representation interaction are left for future work. EF scores the
+final link of the evidence chain only.
+\emph{LLM experiment.} Within the available compute budget, the baseline arm covers \PFllmSeeds{} seeds of
+\PFllmN{} patients, while the mutation arms and the second model cover one seed; the mutation-arm and cross-model
+results are therefore exploratory. Further limits are discussed in Section~\ref{sec:llm}.
+
+\section{Conclusion}
+\label{sec:conclusion}
+\PF measures whether a cohort definition selects the same patients, for the same reasons, after the data have been
+stored as FHIR resources, openEHR compositions, OMOP tables or a temporal knowledge graph. Against a latent truth
+and under single-factor semantic mutations, the largest losses came from dependence on terminology maps and from
+implementation conventions rather than from the data models themselves, while versioned or bitemporal storage
+preserved every correction and retraction. Cohort agreement alone understated loss that semantic and evidence
+fidelity exposed. Placed on top of existing stores, a temporal knowledge graph offered LLM-based cohort adjudication
+a current context and a deterministic check of every positive answer. The benchmark, mutation operators and
+adapters are released so that other implementations, terminology maps and models can be measured in the same way.

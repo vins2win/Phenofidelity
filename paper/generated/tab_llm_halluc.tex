@@ -1,0 +1,19 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Hallucination profile at baseline (M0). False positives are split into \emph{unsupported} (the cited evidence does not show the exposure and outcome in the latent truth: hallucinated or misread evidence) and \emph{protocol} errors (real evidence, but index date, look-back/follow-up or exclusions misapplied). Fabricated citations: IDs not present in the context. Stale citations: maximum over arms of the share of citations to retracted or superseded records. PISLR averaged over mutation arms.}
+\label{tab:llmhalluc}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrrrr}
+\toprule
+Method & Precision & Recall & FP unsupp. & FP protocol & Fabricated cit. & Stale cit. & Mean PISLR \\
+\midrule
+TKG-query-std & 1.000 & 1.000 & 0 & 0 & 0.000 & 0.000 & 0.79\% \\
+TKG-query & 1.000 & 1.000 & 0 & 0 & 0.000 & 0.000 & 0.00\% \\
+GraphRAG & 0.746 & 0.947 & 10 & 76 & 0.000 & 0.000 & 0.06\% \\
+GraphRAG+V & 1.000 & 0.944 & 0 & 0 & 0.000 & 0.000 & 0.03\% \\
+FhirRAG & 0.737 & 0.947 & 14 & 76 & 0.002 & 0.043 & 0.42\% \\
+VecRAG & 0.601 & 0.940 & 93 & 73 & 0.002 & 0.052 & 0.55\% \\
+\bottomrule
+\end{tabular}}
+\end{table}

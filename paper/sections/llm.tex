@@ -1,0 +1,162 @@
+\section{The knowledge graph as a grounding layer for LLM cohort adjudication}
+\label{sec:llm}
+% All numbers in this section are macros from generated/numbers_llm.tex, written by
+% `python -m phenofidelity.llm_experiment`. Re-check the interpretive sentences after every full run.
+
+Sections~\ref{sec:experiment}--\ref{sec:results} measured whether \emph{deterministic} phenotype queries keep
+their meaning across representations. In practice, cohort questions are increasingly answered by large language
+models (LLMs) over retrieved patient records~\cite{lewis2020rag}, which can produce unsupported answers~\cite{ji2023hallucination}. RQ6 asks whether a temporal knowledge graph placed \emph{on top of}
+the clinical stores---whatever their storage format---reduces the semantic errors and hallucinations of such
+answers, and under which of the mutation arms that benefit holds.
+
+\subsection{Design}
+\paragraph{Questions.}
+Eleven patient-level cohort questions extend the benchmark (extended generator; the base cohort and all results of
+Section~\ref{sec:results} are unchanged): two paraphrases of F1 (formal and lay wording, testing robustness to
+phrasing); paracetamol $\rightarrow$ toxic liver disease within 3, 6 and 12 months (temporal windows);
+NSAID $\rightarrow$ acute kidney injury within 90 days and statin $\rightarrow$ myopathy/rhabdomyolysis within
+6 months (other drug--event pairs); and three trick questions whose correct answer requires rejecting tempting
+evidence---a drug that is never administered (amoxicillin, empty cohort), an outcome \emph{before} the first
+dose, and a liver disease that is only suspected. The eleventh question is the \emph{unexposed comparator} of the
+6-month paracetamol question: patients who never received paracetamol (a prescription alone does not count),
+with the same look-back, liver exclusion and 6-month follow-up from a fixed reference date. Together the two
+give a population-level question---``how much more often do exposed patients develop liver disease?''---answered
+as a risk ratio. Every other question has an index on the first
+\emph{administration}, look-back and follow-up requirements, and outcome modifiers (confirmed, patient-own,
+non-negated); ground-truth membership is computed on the latent truth exactly as for F1--F3.
+
+\paragraph{Methods.}
+Six methods answer every question for every patient. Two are deterministic: \emph{TKG-query-std} matches
+standard concepts only (as the TKG of Section~\ref{sec:results}), \emph{TKG-query} matches source \emph{or}
+standard codes (hybrid). Four use the same LLM (\PFllmModel, temperature~0) with the same question text,
+criteria and JSON answer schema (\texttt{member}, cited IDs per role: exposure, laboratory, outcome):
+\begin{itemize}
+  \item \emph{VecRAG}: retrieval-augmented generation over the raw clinical documents---current FHIR resources
+  (including \texttt{entered-in-error} resources, which FHIR search returns unless filtered) and the latest
+  openEHR compositions---ranked by TF--IDF~\cite{salton1988tfidf} and truncated to the top~12, with code display labels injected.
+  \item \emph{FhirRAG}: the patient's FHIR resources selected with \emph{exactly the same} concept anchoring as
+  the graph (source code in the question's code set, or mapped to it), in date order, with a schema note
+  explaining the relevant FHIR semantics (administration vs request, \texttt{verificationStatus},
+  \texttt{entered-in-error}, \texttt{FamilyMemberHistory}). It controls for retrieval precision: FhirRAG and
+  GraphRAG see the same clinical concepts and differ only in representation---FHIR resources as stored
+  versus current, modifier-normalised graph facts.
+  \item \emph{GraphRAG}~\cite{edge2024graphrag}: the LLM receives the patient's \emph{current} graph facts (transaction time open),
+  anchored on the question's concepts by hybrid matching, each with its modifiers, valid time, unit and fact ID,
+  plus a short schema note stating the graph's defaults.
+  \item \emph{GraphRAG+V}: GraphRAG followed by a deterministic verifier that accepts a positive answer only
+  if every cited fact exists and is current in the graph, satisfies its role (concept, modifiers, temporal
+  window relative to the first administration, look-back/follow-up) and no exclusion fact exists. The verifier
+  can only reject positives, never create them.
+\end{itemize}
+
+\paragraph{Hallucination metrics.}
+Besides accuracy, precision, recall and paired PISLR (against each method's own M0 errors), every citation is
+audited against the latent truth. A citation is \emph{fabricated} if its ID was not in the context and
+\emph{stale} if it points to a retracted or superseded record. A false positive is \emph{unsupported} if the
+cited evidence does not show the exposure and outcome in the latent truth (hallucinated or misread evidence),
+and a \emph{protocol} error if the evidence is real but the index date, windows or exclusions were misapplied.
+For the population question, each method's positives for the exposed and unexposed questions are counted over
+the ground-truth at-risk sets, giving a risk ratio with a Katz 95\% confidence interval~\cite{katz1978rr} and a relative count error
+against the ground truth. Within the available compute budget, the baseline arm (M0) covers \PFllmSeeds{} seeds
+of \PFllmN{} patients (\PFllmNbase{} patients) and the \PFllmMutArms{} mutation arms---degraded ConceptMap (M10),
+retraction (M12) and undocumented verification status (M1d), chosen to cover the terminology, lifecycle and
+documentation layers---cover \PFllmSeedsMut{} seed; with \PFllmQuestions{} questions this gives \PFllmDecisions{}
+decisions per method. Baseline results are therefore the primary RQ6 results, and per-arm results are exploratory.
+Methods are compared with exact McNemar
+tests~\cite{mcnemar1947} on paired decisions, Holm-adjusted over all comparisons. LLM responses are cached by prompt hash, so
+unchanged patients across arms receive identical answers and the run is exactly reproducible from the cache.
+
+\subsection{Results}
+\input{generated/tab_llm_halluc}
+
+\paragraph{Baseline.}
+At M0 (Table~\ref{tab:llmhalluc}), precision was \PFllmPrecVR{} for VecRAG, \PFllmPrecGR{} for GraphRAG and
+\PFllmPrecGRV{} for GraphRAG+V, at recall \PFllmRecVR, \PFllmRecGR{} and \PFllmRecGRV. VecRAG produced
+\PFllmFPuVR{} unsupported false positives, GraphRAG \PFllmFPuGR{} (a ratio of about \PFllmFPuRatio:1) and
+GraphRAG+V \PFllmFPuGRV. The remaining GraphRAG errors were mainly protocol errors (\PFllmFPgGR{} false
+positives with real evidence): the model found the right facts but misapplied the index date, the windows or
+the exclusions. These are exactly the constraints the verifier re-derives on the graph, which is why
+GraphRAG+V removed them at a small cost in recall. Fabricated citations were rare (VecRAG \PFllmFabVR\%,
+GraphRAG \PFllmFabGR\% of citations), i.e.\ the dominant failure is not invented IDs but real records
+interpreted with the wrong clinical meaning.
+
+\input{generated/tab_llm_acc}
+
+\paragraph{Mutations.}
+Table~\ref{tab:llmacc} reports accuracy per arm. Under retraction and correction events, VecRAG cited stale
+records (up to \PFllmStaleVR\% of citations, arm \PFllmStaleArmVR), because document stores keep
+\texttt{entered-in-error} resources retrievable; the graph context contains only facts whose transaction time
+is open, so GraphRAG's stale-citation rate was \PFllmStaleGR\%. Under the degraded ConceptMap (M10), the standard-concept
+graph query lost recall (\PFllmRecMtenTQS), whereas the hybrid query (\PFllmRecMtenTQ) and the GraphRAG methods
+(accuracy \PFllmAccMtenGR) were unaffected: matching on source \emph{or} standard codes closes the
+map-dependence gap identified in Section~\ref{sec:results} without changing the data model. Averaged over the
+\PFllmMutArms{} mutation arms, paired PISLR was \PFllmPislrVR\% for VecRAG, \PFllmPislrGR\% for GraphRAG and
+\PFllmPislrGRV\% for GraphRAG+V.
+
+\input{generated/tab_llm_mcnemar}
+
+\paragraph{Paired comparison.}
+GraphRAG+V was significantly better than VecRAG in \PFllmSigBetterGRVvsVR{} of \PFllmArms{} arms and significantly
+worse in \PFllmSigWorseGRVvsVR{} (pooled discordant decisions \PFllmDiscGRVvsVR{}; Table~\ref{tab:llmmc}); GraphRAG
+without verifier was better in \PFllmSigBetterGRvsVR{} and worse in \PFllmSigWorseGRvsVR{} arms (\PFllmDiscGRvsVR).
+
+\paragraph{Retrieval vs representation.}
+FhirRAG, which receives the same concepts as GraphRAG, reached precision \PFllmPrecFR{} at recall \PFllmRecFR,
+with \PFllmFPuFR{} unsupported and \PFllmFPgFR{} protocol false positives. It beat VecRAG in
+\PFllmSigBetterFRvsVR{} of \PFllmArms{} arms (discordant \PFllmDiscFRvsVR), while GraphRAG and FhirRAG did
+not differ significantly in any arm (better/worse \PFllmSigBetterGRvsFR/\PFllmSigWorseGRvsFR, discordant
+\PFllmDiscGRvsFR). Most of the gap between unverified GraphRAG and VecRAG is therefore due to concept-anchored
+retrieval, which a terminology-aware FHIR pipeline can also achieve. Two differences remain specific to the
+graph: FhirRAG still cited stale resources marked \texttt{entered-in-error} (up to \PFllmStaleFR\% of citations, arm
+\PFllmStaleArmFR) where GraphRAG cited none, and only the graph supports the deterministic verifier---GraphRAG+V
+beat FhirRAG in \PFllmSigBetterGRVvsFR{} of \PFllmArms{} arms (discordant \PFllmDiscGRVvsFR).
+
+\input{generated/tab_llm_questions}
+
+\input{generated/tab_llm_population}
+
+\paragraph{Population question.}
+The true 6-month risk ratio of liver disease after paracetamol versus no paracetamol was \PFllmRRtrue{}
+(95\% CI \PFllmRRtrueLo--\PFllmRRtrueHi; \PFllmCasesExpTrue{} exposed and \PFllmCasesUnexpTrue{} unexposed cases
+at M0, Table~\ref{tab:llmpop}). Patient-level errors carry into the estimate: averaged over the exposed and unexposed questions of the
+comparison, the mean relative error of the case counts was \PFllmCountErrVR\% for VecRAG, \PFllmCountErrFR\% for FhirRAG,
+\PFllmCountErrGR\% for GraphRAG and \PFllmCountErrGRV\% for GraphRAG+V, giving risk ratios of \PFllmRRVR,
+\PFllmRRFR, \PFllmRRGR{} and \PFllmRRGRV. All LLM estimates stayed close to the true risk ratio despite case-count
+errors of up to \PFllmCountErrVR\%, because false positives inflated the exposed and unexposed counts by similar
+proportions and largely cancelled in the ratio. The count error is therefore the more sensitive measure: it shows
+that false positives inflate cohort sizes and incidences---which matter for prevalence estimates, sample-size
+planning and absolute risks---even when a ratio measure is unaffected, and that the size and direction of the bias
+depend on the method.
+
+\input{generated/tab_llm_models}
+
+\paragraph{Second model.}
+Table~\ref{tab:llmmodels} repeats the experiment with a second model family on one seed (all four arms). The
+differences between methods
+are model-dependent: the second model made few errors with any context, so the advantage of graph context
+shrinks as models get better at reading raw records. What does not depend on the model are the deterministic
+properties of the graph---a context without retracted facts and a check of every positive answer against
+facts with IDs.
+
+\subsection{Interpretation and limits}
+The benefit has two separable sources. \emph{Semantic grounding}: the graph hands the model explicit,
+current, modifier-bearing facts instead of documents in which retracted, suspected, negated and family-history
+records look like confirmed ones; this removes most unsupported positives and all stale citations.
+\emph{Verifiability}: because every graph fact has an ID, a valid time and a transaction time, an LLM's claim can
+be re-derived deterministically; this removes protocol errors and turns the LLM into a proposer whose positives
+are checked. Neither depends on the storage format of the underlying records---FHIR, openEHR and OMOP all feed
+the same graph---which is the practical argument for a knowledge graph as a semantic layer over existing
+standards rather than a replacement for them.
+
+Six limitations qualify the comparison. (i)~FhirRAG shows that much of the gain from unverified GraphRAG
+comes from concept-anchored retrieval rather than from the graph model itself; the gains specific to the graph
+are currency (no stale facts) and verifiability. (ii)~No embedding model was available on the gateway, so
+VecRAG uses lexical retrieval. (iii)~The verifier is the deterministic graph query in another form;
+GraphRAG+V cannot exceed TKG-query, which was exact in every arm, so the LLM's value lies in natural-language
+access and explanation, not in accuracy over a well-formed graph. An equivalent verifier over FHIR would need
+the same reconciliation of status, retraction and time that the graph performs on load. (iv)~The risk ratio
+uses ground-truth denominators and method numerators, which isolates case-finding error from cohort-entry error.
+(v)~The data are synthetic and the effect sizes are model-dependent (Table~\ref{tab:llmmodels}); the graph
+defaults that helped under M1d/M2d (Section~\ref{sec:results}) apply here as well. (vi)~Because of the compute
+budget, the mutation arms and the second model were run on one seed of \PFllmN{} patients; their results are
+exploratory, and models are identified by their gateway names and were queried in November--December 2026.

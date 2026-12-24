@@ -1,0 +1,20 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Population-level consequence of per-patient errors: cases of toxic liver disease within 6 months among paracetamol-exposed (PL-6m) and unexposed (PL-6m-UNEXP) patients, risk ratio with Katz 95\% CI (ground-truth at-risk denominators), mean absolute relative error of the case count over all questions (all M0 seeds), and the range of the estimated RR over the arms (computed on the 1 seed(s) shared by all arms).}
+\label{tab:llmpop}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Method & Cases exp. & Cases unexp. & RR [95\% CI] (M0) & Mean $|$count error$|$ & RR range over arms \\
+\midrule
+Ground truth & 56 & 20 & 5.92 [3.70, 9.46] & -- & 7.50--9.27 \\
+TKG-query & 56 & 20 & 5.92 [3.70, 9.46] & 0.0\% & 7.50--9.27 \\
+GraphRAG & 65 & 25 & 5.50 [3.63, 8.33] & 34.2\% & 6.07--9.11 \\
+GraphRAG+V & 51 & 18 & 5.99 [3.64, 9.86] & 3.9\% & 9.27--13.93 \\
+FhirRAG & 64 & 24 & 5.64 [3.69, 8.61] & 33.2\% & 5.56--6.96 \\
+VecRAG & 74 & 26 & 6.02 [4.03, 8.97] & 68.9\% & 7.21--10.18 \\
+TKG-query-std & 56 & 20 & 5.92 [3.70, 9.46] & 0.0\% & 7.50--9.27 \\
+\bottomrule
+\end{tabular}}
+\end{table}

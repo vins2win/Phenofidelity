@@ -1,0 +1,48 @@
+\section{Experiment}
+\label{sec:experiment}
+
+\paragraph{Cohort.}
+The generator produces \PFn synthetic patient histories per seed with observation periods between 2018 and
+2025, a mix of phenotype-relevant and distractor records (noise diagnoses, drugs and laboratory tests), realistic
+documentation lags, multiple reference intervals and repeated diagnoses. The experiment is replicated over
+\PFseeds independent seeds (\PFnTotal patients in total). Each arm re-uses the same latent cohort of its seed,
+so all comparisons between arms and between representations are paired at patient level.
+
+\paragraph{Phenotype families.}
+Three families stress different semantic dimensions (Table~\ref{tab:families}):
+\textbf{F1} medication-associated liver injury~\cite{larson2005apap} (first paracetamol \emph{administration} as index, ALT
+$>3\times$ the documented upper reference limit within 90 days, confirmed toxic liver disease within 180 days,
+exclusion of prior alcoholic/viral liver disease, 365-day look-back and 180-day follow-up);
+\textbf{F2} chronic kidney disease (two eGFR values $<60$\,mL/min/1.73\,m$^2$ at least 90 days apart with no
+intervening value $\ge60$ and no confirmed AKI within 14 days); and
+\textbf{F3} a pure diagnosis-assertion phenotype (confirmed, patient-own, non-negated type~2 diabetes that is
+active at 2025-12-31).
+
+\input{generated/tab_families}
+
+\paragraph{Semantic mutations.}
+Twelve mutation operators (Table~\ref{tab:arms}) are applied, one per arm, to 25\% of eligible records.
+They act on four layers: \emph{truth} mutations (M1--M5) change clinical meaning and therefore the ground truth;
+\emph{documentation} mutations (M6--M9) change only what source systems emit, so the ground truth is unchanged and
+any change in a representation's decision is a fidelity failure; the \emph{ConceptMap} mutation (M10) replaces
+the harmonisation map with a degraded version in which six phenotype codes are unmapped or mapped to a broader
+concept; and \emph{lifecycle} mutations (M11--M12) correct or retract source events after the initial load.
+Arm M0 is the unmutated baseline. Because M1--M5 change truth and documentation consistently, they test whether
+a representation can \emph{express} the modifier; any representation that stores it tracks the change by
+construction. Five supplementary documentation-level arms (M1d--M5d) therefore test the harder, realistic case
+in which the modifier is \emph{not documented} while the clinical truth is unchanged: verification status or
+clinical status absent, family history or a negated finding documented as a plain patient diagnosis, and a
+prescription documented as an administration. M10 is applicable only to representations that consult the
+ConceptMap at load or query time (OMOP, TKG, TKG-base, FHIR-TS); for FHIR and openEHR, which phenotype over
+source codes, it is reported as not applicable and excluded from their averages.
+
+\input{generated/tab_arms}
+
+\paragraph{Protocol.}
+For every seed and arm, each representation is freshly loaded, lifecycle events are replayed, and all three
+phenotypes are executed and compared with the ground truth. In addition to the four standards-based representations,
+TKG-base and FHIR-TS, the nine TKG ablations are run in every arm. In total the experiment comprises
+$\PFseeds \times 18 \text{ arms} \times 3 \text{ families} \times 15 \text{ representation variants}$ cohort
+executions, with \PFunits patient--phenotype decisions per representation and arm. The full benchmark,
+including all tables in this paper, is regenerated with
+\texttt{python -m phenofidelity.experiment --seeds \PFseeds{} --n 1000}.

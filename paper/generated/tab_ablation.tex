@@ -1,0 +1,25 @@
+\begin{table*}[t]
+\centering
+\small
+\caption{Single-feature ablation of the knowledge-graph representation ($\setminus$ = property removed, query falls back to the property default). Baseline = ground-truth disagreements at M0; PISL = mutation-induced errors summed over arms, families and seeds.}
+\label{tab:ablation}
+\begin{tabular}{lrrrp{4.8cm}}
+\toprule
+Variant & Baseline err. & PISL & PISLR (\%) & Arms affected \\
+\midrule
+TKG & 0 & 1609 & 0.89 & M6, M7, M8, M10 \\
+\midrule
+TKG$\setminus$verification & 215 & 2430 & 1.35 & M1, M2, M3, M4, M6, M7, M8, M10, M11, M12 \\
+TKG$\setminus$clinical\_status & 33 & 1776 & 0.99 & M1, M2, M3, M4, M6, M7, M8, M10, M11, M12 \\
+TKG$\setminus$abatement & 0 & 1609 & 0.89 & M6, M7, M8, M10 \\
+TKG$\setminus$negated & 186 & 2066 & 1.15 & M1, M2, M3, M4, M6, M7, M8, M10, M11, M12 \\
+TKG$\setminus$experiencer & 893 & 2271 & 1.26 & M1, M2, M3, M4, M6, M7, M8, M10, M11, M12 \\
+TKG$\setminus$event\_kind & 80 & 1707 & 0.95 & M1, M3, M4, M5, M6, M7, M8, M10, M11, M12 \\
+TKG$\setminus$onset & 92 & 1570 & 0.87 & M1, M2, M3, M4, M5, M7, M8, M10, M11, M12 \\
+TKG$\setminus$unit & 0 & 1770 & 0.98 & M6, M7, M8, M10 \\
+TKG$\setminus$ref\_range & 20 & 1605 & 0.89 & M3, M6, M7, M10, M11, M12 \\
+\midrule
+TKG-base & 1303 & 3389 & 1.88 & M1, M2, M3, M4, M5, M6, M7, M8, M10, M11, M12 \\
+\bottomrule
+\end{tabular}
+\end{table*}

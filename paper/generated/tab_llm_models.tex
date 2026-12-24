@@ -1,0 +1,23 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Robustness across LLMs (baseline precision/recall, unsupported false positives, maximum stale-citation share, mean PISLR over mutation arms, estimated risk ratio). The model label gives seeds $\times$ patients at baseline.}
+\label{tab:llmmodels}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Model & Method & Precision & Recall & FP unsupp. & Stale cit. & PISLR & RR \\
+\midrule
+(none) & TKG-query-std & 1.000 & 1.000 & 0 & 0.000 & 0.79\% & 5.92 \\
+(none) & TKG-query & 1.000 & 1.000 & 0 & 0.000 & 0.00\% & 5.92 \\
+claude-sonnet-5 (5$\times$100) & GraphRAG & 0.746 & 0.947 & 10 & 0.000 & 0.06\% & 5.50 \\
+claude-sonnet-5 (5$\times$100) & GraphRAG+V & 1.000 & 0.944 & 0 & 0.000 & 0.03\% & 5.99 \\
+claude-sonnet-5 (5$\times$100) & FhirRAG & 0.737 & 0.947 & 14 & 0.043 & 0.42\% & 5.64 \\
+claude-sonnet-5 (5$\times$100) & VecRAG & 0.601 & 0.940 & 93 & 0.052 & 0.55\% & 6.02 \\
+gpt-5.6-sol (1$\times$100) & GraphRAG & 0.984 & 1.000 & 0 & 0.000 & 0.00\% & 7.50 \\
+gpt-5.6-sol (1$\times$100) & GraphRAG+V & 1.000 & 1.000 & 0 & 0.000 & 0.00\% & 7.50 \\
+gpt-5.6-sol (1$\times$100) & FhirRAG & 1.000 & 1.000 & 0 & 0.009 & 0.36\% & 7.50 \\
+gpt-5.6-sol (1$\times$100) & VecRAG & 1.000 & 0.950 & 0 & 0.003 & 0.12\% & 6.96 \\
+\bottomrule
+\end{tabular}}
+\end{table}

@@ -1,0 +1,36 @@
+\begin{table*}[t]
+\centering
+\footnotesize
+\caption{Phenotype-impacting semantic loss rate (PISLR, \%) per mutation arm: share of patient--phenotype decisions that are correct at baseline but wrong under the mutation, pooled over the three families and 5 seeds ($N=15,000$ decisions per cell), with patient-cluster bootstrap 95\% CIs (2,000 replicates). n/a: the representation does not use the ConceptMap. Bold marks the worst of the five main representations; FHIR-TS is a sensitivity variant that expands value sets through the ConceptMap. Means are over applicable arms; Fixed errors = baseline errors that the mutation happened to correct (summed over applicable M1--M12).}
+\label{tab:pislr}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{llrrrrrr}
+\toprule
+Arm & Layer & FHIR & openEHR & OMOP & TKG & TKG-base & FHIR-TS \\
+\midrule
+M1 & T & 0.00 & 0.00 & 0.05\,{\tiny[0.01, 0.08]} & 0.00 & \textbf{2.43}\,{\tiny[2.21, 2.68]} & 0.00 \\
+M2 & T & 0.00 & 0.00 & 0.95\,{\tiny[0.80, 1.11]} & 0.00 & \textbf{1.30}\,{\tiny[1.12, 1.48]} & 0.00 \\
+M3 & T & 0.00 & 0.00 & 0.03\,{\tiny[0.01, 0.05]} & 0.00 & \textbf{2.34}\,{\tiny[2.11, 2.58]} & 0.00 \\
+M4 & T & 0.00 & 0.00 & 0.04\,{\tiny[0.01, 0.07]} & 0.00 & \textbf{2.45}\,{\tiny[2.22, 2.69]} & 0.00 \\
+M5 & T & 0.00 & 0.00 & 0.00 & 0.00 & \textbf{0.49}\,{\tiny[0.38, 0.60]} & 0.00 \\
+M6 & D & \textbf{0.17}\,{\tiny[0.10, 0.23]} & \textbf{0.17}\,{\tiny[0.10, 0.23]} & \textbf{0.17}\,{\tiny[0.10, 0.23]} & \textbf{0.17}\,{\tiny[0.10, 0.23]} & 0.15\,{\tiny[0.09, 0.22]} & 0.17\,{\tiny[0.10, 0.23]} \\
+M7 & D & 0.00 & \textbf{2.31}\,{\tiny[2.07, 2.55]} & \textbf{2.31}\,{\tiny[2.07, 2.55]} & \textbf{2.31}\,{\tiny[2.07, 2.55]} & \textbf{2.31}\,{\tiny[2.07, 2.55]} & 0.00 \\
+M8 & D & 0.01\,{\tiny[0.00, 0.03]} & 0.01\,{\tiny[0.00, 0.03]} & 0.01\,{\tiny[0.00, 0.03]} & 0.01\,{\tiny[0.00, 0.03]} & \textbf{0.02}\,{\tiny[0.00, 0.05]} & 0.01\,{\tiny[0.00, 0.03]} \\
+M9 & D & 0.00 & \textbf{1.07}\,{\tiny[0.91, 1.23]} & \textbf{1.07}\,{\tiny[0.91, 1.23]} & 0.00 & 0.00 & 0.00 \\
+M10 & C & n/a & n/a & 8.19\,{\tiny[7.77, 8.61]} & \textbf{8.23}\,{\tiny[7.81, 8.66]} & 7.93\,{\tiny[7.51, 8.34]} & 8.23\,{\tiny[7.81, 8.66]} \\
+M11 & L & 0.00 & 0.00 & 0.26\,{\tiny[0.19, 0.34]} & 0.00 & \textbf{2.51}\,{\tiny[2.27, 2.76]} & 0.00 \\
+M12 & L & 0.00 & 0.00 & 0.33\,{\tiny[0.24, 0.42]} & 0.00 & \textbf{0.65}\,{\tiny[0.53, 0.79]} & 0.00 \\
+\midrule
+\multicolumn{8}{l}{\emph{Supplementary: modifier not documented (clinical truth unchanged)}} \\
+M1d & D & \textbf{2.45}\,{\tiny[2.21, 2.70]} & \textbf{2.45}\,{\tiny[2.21, 2.70]} & 2.38\,{\tiny[2.14, 2.64]} & 0.39\,{\tiny[0.30, 0.50]} & 0.00 & 2.45\,{\tiny[2.21, 2.70]} \\
+M2d & D & \textbf{1.96}\,{\tiny[1.75, 2.18]} & \textbf{1.96}\,{\tiny[1.75, 2.18]} & 0.00 & 0.10\,{\tiny[0.05, 0.15]} & 0.00 & 1.96\,{\tiny[1.75, 2.18]} \\
+M3d & D & \textbf{1.46}\,{\tiny[1.28, 1.66]} & \textbf{1.46}\,{\tiny[1.28, 1.66]} & 1.43\,{\tiny[1.25, 1.62]} & \textbf{1.46}\,{\tiny[1.28, 1.66]} & 0.00 & 1.46\,{\tiny[1.28, 1.66]} \\
+M4d & D & \textbf{0.31}\,{\tiny[0.22, 0.40]} & \textbf{0.31}\,{\tiny[0.22, 0.40]} & 0.30\,{\tiny[0.21, 0.39]} & \textbf{0.31}\,{\tiny[0.22, 0.40]} & 0.00 & 0.31\,{\tiny[0.22, 0.40]} \\
+M5d & D & \textbf{0.14}\,{\tiny[0.08, 0.20]} & \textbf{0.14}\,{\tiny[0.08, 0.20]} & \textbf{0.14}\,{\tiny[0.08, 0.20]} & \textbf{0.14}\,{\tiny[0.08, 0.20]} & 0.00 & 0.14\,{\tiny[0.08, 0.20]} \\
+\midrule
+Mean M1--M12 & & 0.02 & 0.32 & 1.12 & 0.89 & 1.88 & 0.70 \\
+Arms $>0$ & & 2/11 & 4/11 & 11/12 & 4/12 & 11/12 & 3/12 \\
+Fixed errors & & 0 & 0 & 44 & 0 & 1494 & 0 \\
+\bottomrule
+\end{tabular}}
+\end{table*}

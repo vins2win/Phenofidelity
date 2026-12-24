@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering
+\small
+\caption{Paired comparisons per arm: $b/c$ = decisions only the second method got wrong / only the first got wrong (pooled over questions and seeds); $^{*}$ Holm-adjusted exact McNemar $p<0.05$ over all comparisons.}
+\label{tab:llmmc}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{lrrrrr}
+\toprule
+Arm & \shortstack{GraphRAG\\vs VecRAG} & \shortstack{GraphRAG+V\\vs VecRAG} & \shortstack{GraphRAG\\vs FhirRAG} & \shortstack{GraphRAG+V\\vs FhirRAG} & \shortstack{FhirRAG\\vs VecRAG} \\
+\midrule
+M0 & 109/27$^{*}$ & 178/11$^{*}$ & 29/25 & 102/13$^{*}$ & 106/28$^{*}$ \\
+M10 & 28/5$^{*}$ & 43/2$^{*}$ & 7/5 & 23/3$^{*}$ & 29/8$^{*}$ \\
+M12 & 23/3$^{*}$ & 40/0$^{*}$ & 9/3 & 26/0$^{*}$ & 23/9 \\
+M1d & 32/6$^{*}$ & 47/1$^{*}$ & 15/10 & 28/3$^{*}$ & 35/14$^{*}$ \\
+\bottomrule
+\end{tabular}}
+\end{table}

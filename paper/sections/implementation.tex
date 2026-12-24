@@ -1,0 +1,109 @@
+\section{Implementation}
+\label{sec:implementation}
+
+\PF is implemented as a self-contained Python package (\texttt{phenofidelity}; the deterministic benchmark has
+no third-party runtime dependencies, the LLM experiment of Section~\ref{sec:llm} uses \texttt{httpx} and
+\texttt{scikit-learn}) organised around a single invariant: \emph{no representation under test judges itself}.
+A seeded generator produces a latent, representation-neutral clinical history for every patient; the
+ground truth is computed by evaluating each phenotype directly on that latent truth, and every representation receives exactly the same
+documentation through its own native rendering and query path.
+
+\paragraph{Latent model.}
+Each patient carries three record layers: the clinical \emph{truth} (used only to compute the ground truth), the
+\emph{documentation} emitted by source systems at initial load, and an ordered list of post-load
+\emph{lifecycle events} (correction, entered-in-error). A record is a typed statement
+(\texttt{condition}, \texttt{medication}, \texttt{lab}) with a source code (ICD-10-GM, ATC, LOINC), clinical time
+(onset/effective), documentation time, and the assertion features that phenotypes depend on: verification status,
+clinical status, abatement, negation, experiencer, prescription versus administration, value, UCUM unit and
+reference interval. Every record carries the identifier of its originating source item, which is the anchor for
+evidence and change fidelity.
+
+\paragraph{Phenotype specifications and ground truth.}
+Phenotypes are written once as source-neutral specifications $q=(I,X,T,C,O)$ (index event, inclusion and
+exclusion criteria, temporal windows, assertion constraints, observation requirements) and evaluated on the latent truth by a reference
+implementation, which yields the ground truth. Each representation implements the same specification in its native
+query idiom.
+
+\paragraph{Representation adapters.}
+All adapters implement a common contract: \texttt{load} (render and persist documentation under a given
+ConceptMap), \texttt{apply\_change} (replay lifecycle events through the representation's native update
+mechanism), \texttt{query} (execute a phenotype), \texttt{readback} (map native assertions back into the neutral
+feature space for semantic fidelity) and \texttt{resolve} (dereference a native evidence pointer).
+\begin{sloppypar}
+\begin{itemize}
+  \item \textbf{FHIR R4~\cite{hl7fhir}.} Records are rendered as \texttt{Condition}, \texttt{FamilyMemberHistory},
+  \texttt{MedicationAdministration}/\texttt{MedicationRequest} and \texttt{Observation} resources with
+  \texttt{identifier} carrying the source item id. Loading uses conditional create
+  (\texttt{If-None-Exist} on the identifier); corrections are new resource versions and retractions set
+  \texttt{entered-in-error}. Phenotype logic is a direct transcription of CQL~\cite{hl7cql} semantics (no CQL engine is
+  executed): retrieval by source-code value sets, \texttt{verificationStatus}/\texttt{clinicalStatus} filters
+  (an absent element does not satisfy the filter), the prevalence-period fallback from \texttt{onset} to
+  \texttt{recordedDate}, and UCUM-aware \texttt{Quantity} comparison. A sensitivity variant,
+  \emph{FHIR-TS}, authors value sets on standard concepts and expands them through the active ConceptMap, as a
+  terminology server would; it differs from FHIR only in this respect.
+  \item \textbf{openEHR~\cite{kalra2005openehr,openehrarch}.} Records are rendered as versioned \texttt{COMPOSITION}s using CKM archetypes
+  (\texttt{problem\_diagnosis}, \texttt{exclusion\_specific}, \texttt{family\_history},
+  \texttt{medication\_order}, \texttt{ACTION.medication}, \texttt{laboratory\_test\_result}); the source id is
+  kept in \texttt{feeder\_audit}. Lifecycle events create new versions or a \texttt{deleted} version.
+  Retrieval follows AQL archetype paths over the latest non-deleted versions. Because AQL offers neither UCUM
+  conversion nor cross-composition temporal joins, magnitude predicates are restricted to the canonical unit and
+  temporal joins are executed in the harness. Compositions are committed without identifier-based
+  de-duplication, because the openEHR REST API defines no conditional commit on \texttt{feeder\_audit}
+  identifiers; deployments may add such logic upstream.
+  \item \textbf{OMOP CDM v5.4~\cite{overhage2012omop,hripcsak2015ohdsi}.} A convention-following ETL (cf.\ the FHIR-to-OMOP IG~\cite{fhiromopig}) loads an in-memory SQLite CDM
+  (\texttt{person}, \texttt{observation\_period}, \texttt{condition\_occurrence}, \texttt{drug\_exposure},
+  \texttt{measurement}, \texttt{observation}). Source codes are mapped to standard concepts through the active
+  ConceptMap; negated findings are not loaded; family history is written to \texttt{observation};
+  preliminary diagnoses carry a \texttt{condition\_status\_concept\_id} (NULL when undocumented); resolution is
+  only expressible through \texttt{condition\_end\_date}. CDM rows carry no source identifier, so incremental
+  updates and evidence resolution use the natural key (person, source value, date). Phenotypes are executed as
+  SQL cohort queries against concept sets authored in standard space. The ETL neither converts units nor
+  de-duplicates at load; both are common in production ETLs and would remove the corresponding losses.
+  \item \textbf{Temporal knowledge graph (TKG).} A bitemporal~\cite{snodgrass2000time}, reified fact model
+  \begin{center}\small
+  \texttt{(:CanonicalNode)-[:SUBJECT]->(:Fact)-[:OBJECT]->(:Concept)}\\
+  \texttt{(:Concept)-[:MAPS\_TO]->(:Concept \{standard\})}
+  \end{center}
+  with valid time, transaction time (\texttt{tx\_from}/\texttt{tx\_to}), \texttt{SUPERSEDES} correction
+  chains and \texttt{MERGE} on source id. Assertion features are first-class fact properties; as in Neo4j,
+  undocumented (null) properties are not stored, and queries fall back to permissive defaults
+  (\texttt{coalesce} to confirmed, active, patient, administered). Queries are as-of reads
+  (\texttt{tx\_to IS NULL}) over standard concepts and, like the openEHR and OMOP queries, filter laboratory
+  values on the canonical unit; unit conversion would be possible in Cypher but is not implemented. A
+  \emph{TKG-base} variant removes all
+  assertion properties (verification, clinical status, negation, experiencer, event kind), modelling a naive
+  property graph; nine single-property ablations remove one property at a time, with queries falling back to
+  the property default (\texttt{coalesce} semantics).
+\end{itemize}
+\end{sloppypar}
+All adapters are in-memory reference implementations of the respective data model and query semantics; only
+the OMOP queries are executed by a database engine (SQLite). They do not exercise a production server (HAPI
+FHIR with a CQL engine, EHRbase, a server-hosted CDM or Neo4j). Results therefore isolate
+\emph{representational} and \emph{conventional} semantics, including our documented implementation choices,
+from engine-specific behaviour.
+
+\paragraph{Metrics.}
+For phenotype $q$, mutation arm $m$ and representation $R$, let $E_{m}$ be the set of patients whose
+membership decision under $R$ disagrees with the ground truth and $N$ the cohort size.
+\begin{itemize}
+  \item \emph{Classification fidelity} $\mathrm{CF}=1-|E_m|/N$ (accuracy against the ground truth), reported with the
+  $F_1$-score.
+  \item \emph{Phenotype-impacting semantic loss rate} $\mathrm{PISLR}_m = |E_m \setminus E_{0}|/N$: decisions
+  that are correct at baseline but wrong under the mutation, paired per patient. We also report the
+  \emph{fixed} errors $|E_0 \setminus E_m|$, so that the total error rate $|E_m|/N$ (the unpaired definition
+  of PISLR in our protocol) decomposes as $(|E_0| + |E_m\setminus E_0| - |E_0\setminus E_m|)/N$. The paired
+  form is primary because it attributes errors to the mutation rather than to pre-existing representation
+  defects.
+  \item \emph{Semantic fidelity} SF: for each phenotype-relevant documented record, the best-matching share of
+  phenotype-relevant features ($R_q$, unit weights) recovered by read-back from the linked native assertion.
+  \item \emph{Evidence fidelity} EF: for each phenotype member, the share of criteria whose native evidence
+  pointer resolves to exactly one source record with matching content (ambiguity counts as failure). This
+  implements the final link of the evidence chain (native assertion $\to$ source record); mapping and
+  transformation-rule versions are not yet scored. EF is defined over predicted members only.
+  \item \emph{Change fidelity} XF: the share of post-load lifecycle events that are reflected in the current
+  state without the superseded assertion remaining current; the complement is the stale rate.
+\end{itemize}
+Rates are pooled over families and seeds. Uncertainty is quantified with a patient-cluster Poisson bootstrap~\cite{efron1993bootstrap}
+(\PFboot{} replicates), which resamples patients together with all three of their phenotype decisions.
+Paired comparisons between representations use the exact McNemar test~\cite{mcnemar1947} on discordant decisions with Holm
+correction~\cite{holm1979}, complemented by the bootstrap confidence interval of the paired risk difference.

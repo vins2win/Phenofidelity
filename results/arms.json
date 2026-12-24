@@ -1,0 +1,1362 @@
+{
+ "1": {
+  "M0": {
+   "affected": 0,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 76,
+    "F2": 274,
+    "F3": 320
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M1": {
+   "affected": 230,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 65,
+    "F2": 274,
+    "F3": 271
+   },
+   "truth_flips": {
+    "F1": 11,
+    "F2": 0,
+    "F3": 49
+   }
+  },
+  "M2": {
+   "affected": 248,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 76,
+    "F2": 274,
+    "F3": 263
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 57
+   }
+  },
+  "M3": {
+   "affected": 257,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 60,
+    "F2": 274,
+    "F3": 272
+   },
+   "truth_flips": {
+    "F1": 18,
+    "F2": 0,
+    "F3": 48
+   }
+  },
+  "M4": {
+   "affected": 272,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 55,
+    "F2": 274,
+    "F3": 274
+   },
+   "truth_flips": {
+    "F1": 21,
+    "F2": 0,
+    "F3": 46
+   }
+  },
+  "M5": {
+   "affected": 133,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 65,
+    "F2": 274,
+    "F3": 320
+   },
+   "truth_flips": {
+    "F1": 13,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M6": {
+   "affected": 1530,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 76,
+    "F2": 274,
+    "F3": 320
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M7": {
+   "affected": 1260,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 76,
+    "F2": 274,
+    "F3": 320
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M8": {
+   "affected": 1220,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 76,
+    "F2": 274,
+    "F3": 320
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M9": {
+   "affected": 1789,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 76,
+    "F2": 274,
+    "F3": 320
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M10": {
+   "affected": 2606,
+   "mapping": "degraded",
+   "changes": 0,
+   "truth_members": {
+    "F1": 76,
+    "F2": 274,
+    "F3": 320
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M11": {
+   "affected": 1463,
+   "mapping": "canonical",
+   "changes": 1463,
+   "truth_members": {
+    "F1": 53,
+    "F2": 286,
+    "F3": 268
+   },
+   "truth_flips": {
+    "F1": 29,
+    "F2": 180,
+    "F3": 52
+   }
+  },
+  "M12": {
+   "affected": 1777,
+   "mapping": "canonical",
+   "changes": 1777,
+   "truth_members": {
+    "F1": 42,
+    "F2": 224,
+    "F3": 261
+   },
+   "truth_flips": {
+    "F1": 36,
+    "F2": 52,
+    "F3": 59
+   }
+  },
+  "M1d": {
+   "affected": 278,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 76,
+    "F2": 274,
+    "F3": 320
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M2d": {
+   "affected": 268,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 76,
+    "F2": 274,
+    "F3": 320
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M3d": {
+   "affected": 60,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 76,
+    "F2": 274,
+    "F3": 320
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M4d": {
+   "affected": 16,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 76,
+    "F2": 274,
+    "F3": 320
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M5d": {
+   "affected": 58,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 76,
+    "F2": 274,
+    "F3": 320
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  }
+ },
+ "2": {
+  "M0": {
+   "affected": 0,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 81,
+    "F2": 281,
+    "F3": 331
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M1": {
+   "affected": 225,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 63,
+    "F2": 281,
+    "F3": 281
+   },
+   "truth_flips": {
+    "F1": 18,
+    "F2": 0,
+    "F3": 50
+   }
+  },
+  "M2": {
+   "affected": 283,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 81,
+    "F2": 281,
+    "F3": 269
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 62
+   }
+  },
+  "M3": {
+   "affected": 300,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 66,
+    "F2": 281,
+    "F3": 271
+   },
+   "truth_flips": {
+    "F1": 15,
+    "F2": 0,
+    "F3": 60
+   }
+  },
+  "M4": {
+   "affected": 263,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 61,
+    "F2": 281,
+    "F3": 274
+   },
+   "truth_flips": {
+    "F1": 22,
+    "F2": 0,
+    "F3": 57
+   }
+  },
+  "M5": {
+   "affected": 132,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 64,
+    "F2": 281,
+    "F3": 331
+   },
+   "truth_flips": {
+    "F1": 19,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M6": {
+   "affected": 1598,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 81,
+    "F2": 281,
+    "F3": 331
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M7": {
+   "affected": 1274,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 81,
+    "F2": 281,
+    "F3": 331
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M8": {
+   "affected": 1229,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 81,
+    "F2": 281,
+    "F3": 331
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M9": {
+   "affected": 1757,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 81,
+    "F2": 281,
+    "F3": 331
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M10": {
+   "affected": 2670,
+   "mapping": "degraded",
+   "changes": 0,
+   "truth_members": {
+    "F1": 81,
+    "F2": 281,
+    "F3": 331
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M11": {
+   "affected": 1459,
+   "mapping": "canonical",
+   "changes": 1459,
+   "truth_members": {
+    "F1": 51,
+    "F2": 310,
+    "F3": 272
+   },
+   "truth_flips": {
+    "F1": 38,
+    "F2": 157,
+    "F3": 59
+   }
+  },
+  "M12": {
+   "affected": 1734,
+   "mapping": "canonical",
+   "changes": 1734,
+   "truth_members": {
+    "F1": 41,
+    "F2": 229,
+    "F3": 274
+   },
+   "truth_flips": {
+    "F1": 40,
+    "F2": 64,
+    "F3": 57
+   }
+  },
+  "M1d": {
+   "affected": 287,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 81,
+    "F2": 281,
+    "F3": 331
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M2d": {
+   "affected": 307,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 81,
+    "F2": 281,
+    "F3": 331
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M3d": {
+   "affected": 68,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 81,
+    "F2": 281,
+    "F3": 331
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M4d": {
+   "affected": 14,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 81,
+    "F2": 281,
+    "F3": 331
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M5d": {
+   "affected": 64,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 81,
+    "F2": 281,
+    "F3": 331
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  }
+ },
+ "3": {
+  "M0": {
+   "affected": 0,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 70,
+    "F2": 294,
+    "F3": 349
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M1": {
+   "affected": 254,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 58,
+    "F2": 294,
+    "F3": 283
+   },
+   "truth_flips": {
+    "F1": 12,
+    "F2": 0,
+    "F3": 66
+   }
+  },
+  "M2": {
+   "affected": 259,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 70,
+    "F2": 294,
+    "F3": 291
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 58
+   }
+  },
+  "M3": {
+   "affected": 268,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 47,
+    "F2": 294,
+    "F3": 295
+   },
+   "truth_flips": {
+    "F1": 25,
+    "F2": 0,
+    "F3": 54
+   }
+  },
+  "M4": {
+   "affected": 280,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 56,
+    "F2": 294,
+    "F3": 293
+   },
+   "truth_flips": {
+    "F1": 20,
+    "F2": 0,
+    "F3": 56
+   }
+  },
+  "M5": {
+   "affected": 131,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 61,
+    "F2": 294,
+    "F3": 349
+   },
+   "truth_flips": {
+    "F1": 13,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M6": {
+   "affected": 1529,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 70,
+    "F2": 294,
+    "F3": 349
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M7": {
+   "affected": 1206,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 70,
+    "F2": 294,
+    "F3": 349
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M8": {
+   "affected": 1212,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 70,
+    "F2": 294,
+    "F3": 349
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M9": {
+   "affected": 1805,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 70,
+    "F2": 294,
+    "F3": 349
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M10": {
+   "affected": 2695,
+   "mapping": "degraded",
+   "changes": 0,
+   "truth_members": {
+    "F1": 70,
+    "F2": 294,
+    "F3": 349
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M11": {
+   "affected": 1483,
+   "mapping": "canonical",
+   "changes": 1483,
+   "truth_members": {
+    "F1": 39,
+    "F2": 296,
+    "F3": 302
+   },
+   "truth_flips": {
+    "F1": 35,
+    "F2": 170,
+    "F3": 47
+   }
+  },
+  "M12": {
+   "affected": 1766,
+   "mapping": "canonical",
+   "changes": 1766,
+   "truth_members": {
+    "F1": 36,
+    "F2": 244,
+    "F3": 283
+   },
+   "truth_flips": {
+    "F1": 34,
+    "F2": 58,
+    "F3": 66
+   }
+  },
+  "M1d": {
+   "affected": 294,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 70,
+    "F2": 294,
+    "F3": 349
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M2d": {
+   "affected": 296,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 70,
+    "F2": 294,
+    "F3": 349
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M3d": {
+   "affected": 67,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 70,
+    "F2": 294,
+    "F3": 349
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M4d": {
+   "affected": 11,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 70,
+    "F2": 294,
+    "F3": 349
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M5d": {
+   "affected": 56,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 70,
+    "F2": 294,
+    "F3": 349
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  }
+ },
+ "4": {
+  "M0": {
+   "affected": 0,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 68,
+    "F2": 296,
+    "F3": 341
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M1": {
+   "affected": 249,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 51,
+    "F2": 296,
+    "F3": 278
+   },
+   "truth_flips": {
+    "F1": 21,
+    "F2": 0,
+    "F3": 63
+   }
+  },
+  "M2": {
+   "affected": 252,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 68,
+    "F2": 296,
+    "F3": 291
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 50
+   }
+  },
+  "M3": {
+   "affected": 264,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 56,
+    "F2": 296,
+    "F3": 286
+   },
+   "truth_flips": {
+    "F1": 16,
+    "F2": 0,
+    "F3": 55
+   }
+  },
+  "M4": {
+   "affected": 271,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 51,
+    "F2": 296,
+    "F3": 278
+   },
+   "truth_flips": {
+    "F1": 19,
+    "F2": 0,
+    "F3": 63
+   }
+  },
+  "M5": {
+   "affected": 132,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 57,
+    "F2": 296,
+    "F3": 341
+   },
+   "truth_flips": {
+    "F1": 13,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M6": {
+   "affected": 1524,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 68,
+    "F2": 296,
+    "F3": 341
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M7": {
+   "affected": 1248,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 68,
+    "F2": 296,
+    "F3": 341
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M8": {
+   "affected": 1284,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 68,
+    "F2": 296,
+    "F3": 341
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M9": {
+   "affected": 1774,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 68,
+    "F2": 296,
+    "F3": 341
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M10": {
+   "affected": 2763,
+   "mapping": "degraded",
+   "changes": 0,
+   "truth_members": {
+    "F1": 68,
+    "F2": 296,
+    "F3": 341
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M11": {
+   "affected": 1470,
+   "mapping": "canonical",
+   "changes": 1470,
+   "truth_members": {
+    "F1": 45,
+    "F2": 297,
+    "F3": 288
+   },
+   "truth_flips": {
+    "F1": 31,
+    "F2": 173,
+    "F3": 53
+   }
+  },
+  "M12": {
+   "affected": 1757,
+   "mapping": "canonical",
+   "changes": 1757,
+   "truth_members": {
+    "F1": 33,
+    "F2": 258,
+    "F3": 277
+   },
+   "truth_flips": {
+    "F1": 37,
+    "F2": 48,
+    "F3": 64
+   }
+  },
+  "M1d": {
+   "affected": 244,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 68,
+    "F2": 296,
+    "F3": 341
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M2d": {
+   "affected": 294,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 68,
+    "F2": 296,
+    "F3": 341
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M3d": {
+   "affected": 73,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 68,
+    "F2": 296,
+    "F3": 341
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M4d": {
+   "affected": 12,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 68,
+    "F2": 296,
+    "F3": 341
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M5d": {
+   "affected": 59,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 68,
+    "F2": 296,
+    "F3": 341
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  }
+ },
+ "5": {
+  "M0": {
+   "affected": 0,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 75,
+    "F2": 272,
+    "F3": 339
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M1": {
+   "affected": 241,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 54,
+    "F2": 272,
+    "F3": 285
+   },
+   "truth_flips": {
+    "F1": 21,
+    "F2": 0,
+    "F3": 54
+   }
+  },
+  "M2": {
+   "affected": 237,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 75,
+    "F2": 272,
+    "F3": 297
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 42
+   }
+  },
+  "M3": {
+   "affected": 239,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 62,
+    "F2": 272,
+    "F3": 294
+   },
+   "truth_flips": {
+    "F1": 15,
+    "F2": 0,
+    "F3": 45
+   }
+  },
+  "M4": {
+   "affected": 287,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 59,
+    "F2": 272,
+    "F3": 291
+   },
+   "truth_flips": {
+    "F1": 16,
+    "F2": 0,
+    "F3": 48
+   }
+  },
+  "M5": {
+   "affected": 118,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 60,
+    "F2": 272,
+    "F3": 339
+   },
+   "truth_flips": {
+    "F1": 15,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M6": {
+   "affected": 1549,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 75,
+    "F2": 272,
+    "F3": 339
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M7": {
+   "affected": 1247,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 75,
+    "F2": 272,
+    "F3": 339
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M8": {
+   "affected": 1239,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 75,
+    "F2": 272,
+    "F3": 339
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M9": {
+   "affected": 1815,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 75,
+    "F2": 272,
+    "F3": 339
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M10": {
+   "affected": 2677,
+   "mapping": "degraded",
+   "changes": 0,
+   "truth_members": {
+    "F1": 75,
+    "F2": 272,
+    "F3": 339
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M11": {
+   "affected": 1518,
+   "mapping": "canonical",
+   "changes": 1518,
+   "truth_members": {
+    "F1": 48,
+    "F2": 262,
+    "F3": 282
+   },
+   "truth_flips": {
+    "F1": 37,
+    "F2": 184,
+    "F3": 57
+   }
+  },
+  "M12": {
+   "affected": 1835,
+   "mapping": "canonical",
+   "changes": 1835,
+   "truth_members": {
+    "F1": 36,
+    "F2": 222,
+    "F3": 284
+   },
+   "truth_flips": {
+    "F1": 41,
+    "F2": 54,
+    "F3": 55
+   }
+  },
+  "M1d": {
+   "affected": 283,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 75,
+    "F2": 272,
+    "F3": 339
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M2d": {
+   "affected": 304,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 75,
+    "F2": 272,
+    "F3": 339
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M3d": {
+   "affected": 61,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 75,
+    "F2": 272,
+    "F3": 339
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M4d": {
+   "affected": 16,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 75,
+    "F2": 272,
+    "F3": 339
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  },
+  "M5d": {
+   "affected": 49,
+   "mapping": "canonical",
+   "changes": 0,
+   "truth_members": {
+    "F1": 75,
+    "F2": 272,
+    "F3": 339
+   },
+   "truth_flips": {
+    "F1": 0,
+    "F2": 0,
+    "F3": 0
+   }
+  }
+ }
+}

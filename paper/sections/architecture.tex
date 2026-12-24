@@ -1,0 +1,158 @@
+\section{Architecture}
+\label{sec:architecture}
+
+\PF is organised as a pipeline with one fixed point: a \emph{latent clinical truth} that no representation under
+test can see or modify (Figure~\ref{fig:arch}). Every component either produces that truth, renders it into a
+representation, perturbs it in a controlled way, or compares a representation's decision with it.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=3pt, fill=white},
+  core/.style={box, fill=gray!12},
+  rep/.style={box, minimum width=23mm, fill=blue!6},
+  arr/.style={-{Latex[length=2mm]}, thick},
+  lbl/.style={font=\scriptsize\itshape, align=center}]
+  % row 1: truth and perturbation
+  \node[core, minimum width=30mm] (gen) at (1.6,0) {Seeded generator\\(cohort, seed)};
+  \node[core, minimum width=46mm] (latent) at (7.4,0) {\textbf{Latent patient}\\truth $\cdot$ documentation
+    $\cdot$ lifecycle events};
+  \node[core, minimum width=32mm] (mut) at (13.4,0) {Semantic mutation\\M0--M12, M1d--M5d};
+  % row 2: ground truth and representations
+  \node[core, minimum width=30mm] (gt) at (1.6,-2.8) {Ground truth\\(phenotype spec $q$\\on latent truth)};
+  \node[rep] (fhir) at (5.0,-2.8) {FHIR R4\\(CQL semantics)};
+  \node[rep] (ehr)  at (7.6,-2.8) {openEHR\\(AQL)};
+  \node[rep] (omop) at (10.2,-2.8) {OMOP CDM\\(SQL)};
+  \node[rep] (tkg)  at (12.8,-2.8) {Temporal KG\\(as-of query)};
+  \node[box, dashed, minimum width=20mm] (cmap) at (15.6,-2.8) {ConceptMap\\(M10 target)};
+  % row 3: adapter contract, scoring
+  \node[box, minimum width=101mm, minimum height=7mm] (contract) at (8.9,-4.4)
+    {\textit{Adapter contract:} load $\cdot$ apply\_change $\cdot$ query $\cdot$ readback $\cdot$ resolve};
+  \node[core, minimum width=101mm] (score) at (8.9,-5.9) {\textbf{Fidelity scorer}:
+    CF $\cdot$ PISLR $\cdot$ SF $\cdot$ EF $\cdot$ XF};
+  \node[core, minimum width=101mm] (stats) at (8.9,-7.2) {Statistics: paired McNemar + Holm,
+    patient-cluster bootstrap};
+  \node[box, minimum width=101mm] (out) at (8.9,-8.5) {Generated tables and macros $\rightarrow$ paper};
+  % edges
+  \draw[arr] (gen) -- (latent);
+  \draw[arr] (mut) -- node[above, lbl] {perturbs} (latent);
+  \draw[arr] ([xshift=-18mm]latent.south) -- ++(0,-0.9) -| node[pos=0.25, above, lbl] {truth only} (gt.north);
+  \foreach \r in {fhir, ehr, omop, tkg} \draw[arr] ([xshift=6mm]latent.south) -- (\r.north);
+  \foreach \r in {fhir, ehr, omop, tkg} \draw[arr] (\r.south) -- (contract.north -| \r.south);
+  \draw[arr, dashed] (cmap.west) -- (tkg.east);
+  \draw[arr, dashed] (cmap.south) |- (contract.east);
+  \draw[arr] (gt.south) |- node[pos=0.75, above, lbl] {true membership} (score.west);
+  \draw[arr] (contract) -- node[right, lbl] {decisions, read-backs, evidence} (score);
+  \draw[arr] (score) -- (stats);
+  \draw[arr] (stats) -- (out);
+\end{tikzpicture}}
+\caption{\PF benchmark architecture. The ground truth is computed only from the latent truth; representations receive only the
+documentation and lifecycle events, rendered through their native model. The ConceptMap (dashed) is consulted by
+pipelines that phenotype over standard concepts (OMOP, TKG, FHIR-TS) and is itself a mutation target (M10).}
+\label{fig:arch}
+\end{figure}
+
+\paragraph{Latent truth and documentation.}
+The seeded generator draws a cohort of synthetic patients, in the spirit of Synthea~\cite{walonoski2018synthea}
+but restricted to the records that the phenotypes need plus distractors. Each patient has three layers:
+the \emph{truth} (what actually happened), the \emph{documentation} (what source systems recorded, possibly
+incompletely), and \emph{lifecycle events} (corrections and retractions after the initial load). Separating
+truth from documentation is what allows \PF to distinguish ``the representation cannot express this'' from
+``this was never documented''.
+
+\paragraph{Phenotype specification and ground truth.}
+A phenotype is written once as a source-neutral specification (index event, inclusion and exclusion criteria,
+temporal windows, assertion constraints, observation requirements). A reference implementation evaluates it on the
+latent truth and produces the ground-truth membership for every patient. Each representation implements the same
+specification in its own query idiom: CQL semantics~\cite{hl7cql} for FHIR, AQL for openEHR, SQL over standard
+concepts for OMOP, and as-of graph queries for the TKG.
+
+\paragraph{Semantic mutations.}
+A mutation operator changes exactly one aspect of the cohort on one of four layers---clinical truth,
+documentation, terminology map, or record lifecycle---so that any change in a representation's decisions can be
+attributed to that aspect. Every arm is paired with the unmutated baseline M0 on the same patients.
+
+\paragraph{Representation adapters.}
+Every representation is wrapped in an adapter with the same five operations: \emph{load} the documentation,
+\emph{apply\_change} for lifecycle events through the representation's native update mechanism (new resource
+versions, new composition versions, row updates, closed transaction time), \emph{query} a phenotype,
+\emph{readback} native assertions into the neutral feature space, and \emph{resolve} a native evidence pointer to
+its source record. The scorer uses only these operations, so a new representation is added by writing one adapter.
+
+\paragraph{Scoring and reporting.}
+The scorer compares each decision with the ground truth (CF, PISLR), reads assertions back (SF), dereferences evidence
+(EF) and checks lifecycle currency (XF). Statistics are paired at patient level~\cite{mcnemar1947,holm1979,
+efron1993bootstrap}. All tables and the summary numbers quoted in the text (macros) are generated files, and the
+bootstrap is seeded and order-independent, so the paper's results are regenerated from the code; the remaining
+per-arm counts in the prose are transcribed from these tables.
+
+\begin{figure}[t]
+\centering
+\resizebox{\linewidth}{!}{%
+\begin{tikzpicture}[
+  font=\footnotesize,
+  box/.style={draw, rounded corners=2pt, align=center, minimum height=9mm, inner sep=3pt, fill=white},
+  src/.style={box, fill=blue!6, minimum width=24mm},
+  ctx/.style={box, fill=gray!12, minimum width=38mm},
+  arr/.style={-{Latex[length=2mm]}, thick},
+  lbl/.style={font=\scriptsize\itshape, align=center}]
+  \node[src] (fhir) at (0,1.6) {FHIR R4 store};
+  \node[src] (ehr)  at (0,0)   {openEHR store};
+  \node[src] (tkg)  at (0,-1.6) {Temporal KG\\(current facts)};
+  \node[ctx] (fr) at (4.4,1.6)  {FhirRAG context\\concept-anchored resources};
+  \node[ctx] (vr) at (4.4,0)    {VecRAG context\\TF--IDF top-12 documents};
+  \node[ctx] (gr) at (4.4,-1.6) {GraphRAG context\\concept-anchored facts};
+  \node[box, minimum width=27mm, minimum height=41mm] (llm) at (8.9,0) {LLM\\(same question,\\criteria,
+    JSON schema;\\cached)};
+  \node[box, minimum width=30mm] (ans) at (13.0,1.2) {Answer: member +\\cited IDs per role};
+  \node[box, minimum width=30mm, fill=green!8] (ver) at (13.0,-1.2) {Deterministic verifier\\(re-derive on graph)};
+  \node[box, minimum width=26mm] (audit) at (17.9,1.2) {Citation audit\\vs latent truth};
+  \draw[arr] (fhir) -- (fr); \draw[arr] (fhir.east) -- (vr.west); \draw[arr] (ehr) -- (vr); \draw[arr] (tkg) -- (gr);
+  \foreach \c in {fr, vr, gr} \draw[arr] (\c.east) -- (llm.west |- \c.east);
+  \draw[arr] (llm.east |- ans.west) -- (ans);
+  \draw[arr] (ans.south) -- node[right, lbl] {GraphRAG / GraphRAG+V\\positives} (ver.north);
+  \draw[arr] (ans) -- node[above, lbl] {all methods} (audit);
+  \draw[arr, dashed] (tkg.south) -- ++(0,-0.7) -| node[pos=0.25, below, lbl] {current graph facts} (ver.south);
+\end{tikzpicture}}
+\caption{AI grounding layer (RQ6). Three LLM methods differ only in the evidence they receive. The verifier
+accepts a GraphRAG positive only if the cited graph facts re-derive the cohort criteria; the citation audit
+classifies every cited ID as fabricated, stale, supported or unsupported against the latent truth.}
+\label{fig:llmarch}
+\end{figure}
+
+\paragraph{AI grounding layer.}
+For RQ6 the same latent patients and mutation arms feed an LLM experiment (Figure~\ref{fig:llmarch}). The
+knowledge graph is not a replacement for the clinical stores: it is loaded \emph{from} them and holds, for each
+fact, its concept (source and standard code), assertion modifiers, valid time and transaction time. Three
+retrieval paths give the same LLM the evidence for one patient and one question: lexical retrieval over the raw
+FHIR and openEHR documents (VecRAG)~\cite{salton1988tfidf}, concept-anchored retrieval over FHIR resources
+(FhirRAG), and concept-anchored retrieval over the current graph facts (GraphRAG)~\cite{edge2024graphrag}. The LLM
+must cite the IDs it relies on. Because graph facts are identified, time-stamped and current, a deterministic
+verifier can re-check every positive answer; a citation audit against the latent truth measures hallucination
+independently of all methods.
+
+\begin{table}[t]
+\centering\footnotesize
+\caption{Architecture components and their implementation in the \texttt{phenofidelity} package.}
+\label{tab:modules}
+\begin{tabular}{@{}llp{0.36\linewidth}@{}}
+\toprule
+Component & Module & Responsibility \\
+\midrule
+Latent model & \texttt{model.py} & Patient, record and lifecycle-event types; day/ISO date conversion \\
+Generator & \texttt{generator.py} & Seeded cohort, distractors, drug--event extension \\
+Terminology & \texttt{terminology.py} & Code systems, value sets, canonical and degraded ConceptMaps \\
+Phenotypes and ground truth & \texttt{phenotypes.py}, \texttt{cohorts.py} & F1--F3 specifications; RQ6 questions \\
+Mutations & \texttt{mutations.py} & Operators M1--M12, M1d--M5d \\
+Adapters & \texttt{adapters/\{fhir,openehr,omop,graph\}.py} & Load, change, query, read-back, resolve \\
+Scorer and statistics & \texttt{evaluate.py} & CF, PISLR, SF, EF, XF; exact McNemar, Holm \\
+Benchmark runner & \texttt{runner.py} & One seed: all arms $\times$ all representations \\
+Benchmark driver & \texttt{experiment.py} & All seeds, cluster bootstrap; tables and \texttt{numbers.tex} \\
+LLM client & \texttt{llm.py} & Gateway client, prompt-hash cache, retries \\
+AI grounding layer & \texttt{graphrag.py} & Contexts, prompts, verifier, citation audit \\
+RQ6 driver & \texttt{llm\_experiment.py} & Arms, population estimates, tables and \texttt{numbers\_llm.tex} \\
+\bottomrule
+\end{tabular}
+\end{table}

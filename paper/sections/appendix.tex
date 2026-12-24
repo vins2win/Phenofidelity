@@ -1,0 +1,111 @@
+\sloppy
+\appendix
+\section{Glossary}
+\label{app:glossary}
+\begin{description}
+  \item[Phenotype / cohort definition.] A rule that decides from a patient's record whether the patient belongs
+  to a clinical group, e.g.\ ``liver injury after paracetamol''.
+  \item[Representation.] A way of storing the same clinical data: FHIR resources, openEHR compositions, OMOP
+  tables, or a temporal knowledge graph.
+  \item[Latent truth.] The generator's record of what really happened to a synthetic patient. Only the ground-truth
+  evaluator reads it; no representation can see it.
+  \item[Ground truth.] The cohort membership obtained by evaluating the reference implementation of a phenotype
+  on the latent truth; every representation and LLM method is scored against it.
+  \item[Assertion modifier.] A property that changes what a record means: verification status (confirmed,
+  provisional, refuted, entered-in-error), clinical status (active, resolved), negation, experiencer (patient or
+  family member), and prescription versus administration.
+  \item[ConceptMap.] The mapping from source codes (ICD-10-GM, ATC, LOINC) to standard concepts; a degraded map
+  loses or broadens some mappings (M10).
+  \item[Semantic mutation.] A controlled change to one aspect of the cohort (truth, documentation, map or
+  lifecycle) used to test whether a representation preserves it.
+  \item[Lifecycle event.] A correction or retraction (\texttt{entered-in-error}) of a record after it was first
+  loaded.
+  \item[Bitemporal.] Every fact has a \emph{valid time} (when it was clinically true) and a \emph{transaction
+  time} (when the system believed it); closing the transaction time retracts a fact without deleting its
+  history~\cite{snodgrass2000time}.
+  \item[CF, PISLR, SF, EF, XF.] Classification, phenotype-impacting semantic loss, semantic, evidence and change
+  fidelity (Section~\ref{sec:implementation}).
+  \item[RAG, GraphRAG.] Retrieval-augmented generation: an LLM answers from retrieved
+  evidence~\cite{lewis2020rag}; in GraphRAG the evidence comes from a knowledge graph~\cite{edge2024graphrag}.
+  \item[Hallucination.] An answer or citation not supported by the evidence~\cite{ji2023hallucination}; here
+  measured as fabricated citations (IDs not shown), stale citations (retracted records) and unsupported false
+  positives (cited evidence does not show exposure and outcome in the latent truth).
+  \item[Risk ratio (RR).] Incidence among the exposed divided by incidence among the unexposed, with a Katz 95\%
+  confidence interval~\cite{katz1978rr}.
+\end{description}
+
+\section{RQ6 question specifications}
+\label{app:questions}
+Each question is posed with a short natural-language text (italic) and a precise criteria card. The ground-truth
+evaluator, the deterministic graph queries and the verifier implement the criteria card; the LLM receives both. The list is
+generated from \texttt{phenofidelity/cohorts.py}. The paracetamol--liver questions are clinically motivated by
+paracetamol hepatotoxicity~\cite{larson2005apap}; the synthetic incidences are not calibrated to real rates.
+
+\InputIfFileExists{generated/spec_llm_questions.tex}{}{}
+
+\section{LLM prompt and answer schema}
+\label{app:prompt}
+All LLM methods use the same system message, question text, criteria card and answer instruction; only the
+schema note and the evidence lines differ. The patient identifier is never shown, so identical evidence
+produces an identical, cached prompt.
+{\small
+\begin{verbatim}
+SYSTEM: You are a clinical cohort adjudicator for an observational study.
+  Decide whether ONE patient meets the cohort definition using ONLY the
+  evidence provided. Do not assume facts that are not in the evidence.
+  Respond with a single JSON object and nothing else.
+USER:   QUESTION: <question text>
+        COHORT DEFINITION: <criteria card>
+        PATIENT observation period: <start> to <end>.
+        <schema note: graph | raw documents | FHIR semantics>
+        EVIDENCE:
+        <F1/D1/R1 ...: one fact, document or resource per line>
+        Answer with JSON only:
+        {"member": true|false, "exposure": [ids], "lab": [ids],
+         "outcome": [ids], "exclusion": [ids], "rationale": "<= 25 words"}
+        Cite only IDs that appear under EVIDENCE. ...
+        If the evidence does not establish membership, answer false.
+\end{verbatim}
+}
+Evidence IDs are prefixed \texttt{F} (graph facts), \texttt{D} (retrieved documents) and \texttt{R} (FHIR
+resources). The graph schema note states that only current facts are shown and lists the defaults for absent
+assertion properties; the FHIR note explains administration versus request, \texttt{verificationStatus},
+\texttt{entered-in-error}, \texttt{FamilyMemberHistory} and clinical versus documentation dates.
+
+\section{Mutation layers}
+\label{app:mutations}
+\begin{description}
+  \item[Truth (M1--M5).] Change the clinical meaning and the documentation consistently; the ground truth changes.
+  Tests whether a representation can \emph{express} the modifier.
+  \item[Documentation (M6--M9, M1d--M5d).] Change only what is documented; the ground truth is unchanged, so any
+  change in a decision is a fidelity failure. Tests defaults for undocumented modifiers.
+  \item[Terminology (M10).] Replace the ConceptMap with a degraded version. Tests dependence on harmonisation.
+  \item[Lifecycle (M11--M12).] Correct or retract records after the initial load. Tests change fidelity and,
+  in RQ6, stale citations.
+\end{description}
+Table~\ref{tab:arms} lists every operator.
+
+\section{Reproduction}
+\label{app:repro}
+{\small
+\begin{verbatim}
+# deterministic benchmark: all tables of Sections 5-6 and numbers.tex
+python -m phenofidelity.experiment --seeds 5 --n 1000
+# LLM experiment (OpenAI-compatible gateway at PF_LLM_URL); resumable.
+# Seed 1: all four arms; seeds 2-5: baseline only (compute budget)
+python -m phenofidelity.llm_experiment --seeds 1 --n 100 \
+    --arms M0,M10,M12,M1d --model claude-sonnet-5
+python -m phenofidelity.llm_experiment --first-seed 2 --seeds 4 --n 100 \
+    --arms M0 --model claude-sonnet-5
+python -m phenofidelity.llm_experiment --seeds 1 --n 100 \
+    --arms M0,M10,M12,M1d --model gpt-5.6-sol
+# tables and macros from saved checkpoints only
+python -m phenofidelity.llm_experiment --analyse-only --n 100 --model gpt-5.6-sol
+python -m phenofidelity.llm_experiment --analyse-only --n 100 --model claude-sonnet-5
+# tests
+python -m pytest -q tests
+\end{verbatim}
+}
+LLM responses are cached by a hash of model, messages and token budget in
+\texttt{results/\allowbreak llm/\allowbreak cache.sqlite}; distributing the cache makes the RQ6 tables exactly reproducible without
+gateway access. Every number in the text is a macro in \texttt{generated/numbers*.tex}.
